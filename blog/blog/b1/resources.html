@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Random Links and Resources | Ranjan Mondal</title>
+    <meta name="description" content="How optimisers behave, visualised, plus mathematics resources.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], tags: 'ams' } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../../../index.html">Ranjan Mondal</a><a href="../../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Random Links and Resources</h1>
+        <p class="date">Feb 2017 &middot; updated Dec 2026</p>
+        <p class="lead">How optimisers behave, visualised, plus mathematics resources.</p>
+<h2>Optimisers</h2>
+<p>For gradient $g_t = \nabla J(\theta_{t})$ and learning rate $\eta$ (all operations element-wise):</p>
+<table>
+<tr><th>Method</th><th>Update</th></tr>
+<tr><td>SGD</td><td>$\theta_{t+1} = \theta_t - \eta g_t$</td></tr>
+<tr><td>Momentum</td><td>$v_t = \mu v_{t-1} + g_t,\;\; \theta_{t+1} = \theta_t - \eta v_t$</td></tr>
+<tr><td>Adagrad</td><td>$s_t = s_{t-1} + g_t^2,\;\; \theta_{t+1} = \theta_t - \eta g_t/(\sqrt{s_t}+\epsilon)$</td></tr>
+<tr><td>RMSProp</td><td>$s_t = \beta s_{t-1} + (1-\beta)g_t^2,\;\; \theta_{t+1} = \theta_t - \eta g_t/(\sqrt{s_t}+\epsilon)$</td></tr>
+</table>
+<p>At a saddle point $\nabla J = 0$ but the Hessian has both positive and negative eigenvalues. Plain SGD moves slowly nearby, while momentum and adaptive methods usually escape faster.</p>
+<figure><img src="random_links/optimizer_evalution.gif" alt="Animation of optimisers moving over loss contours" loading="lazy"><figcaption>Optimisers on loss contours</figcaption></figure>
+<figure><img src="random_links/saddle_point_evaluation_optimizers.gif" alt="Animation of optimisers near a saddle point" loading="lazy"><figcaption>Optimisers at a saddle point</figcaption></figure>
+
+<h2>Mathematics</h2>
+<ul>
+<li><a href="../assets/books/imm3274.pdf">The Matrix Cookbook</a></li>
+<li><a href="basic1_dir/ml_convex_optimization.pdf">Convex optimisation for machine learning</a></li>
+<li><a href="basic1_dir/convexity-soln.pdf">Convexity exercises with solutions</a></li>
+<li><a href="http://forumgeom.fau.edu/POLYA/ProblemCenter.html">Problems for Mathematical Olympiad</a></li>
+</ul>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal &middot; <a href="../../all_blogs.html">All blog posts</a></footer>
+</body>
+</html>

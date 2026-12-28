@@ -1,208 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-
-    <title>ranjan's blog - Random assortment of things</title>
-    <meta name="description" content="ranjan's blog" />
-
-    <meta name="HandheldFriendly" content="True" />
-    <meta name="MobileOptimized" content="320" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <script type="text/x-mathjax-config">
-        MathJax.Hub.Config({
-            tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}, 
-            TeX: {equationNumbers: {autoNumber: "AMS"}}
-        });
-    </script>
-    <script type="text/javascript" src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_HTML"></script>
-
-    <link rel="stylesheet" type="text/css" href="../assets/css/screen.css" />
-    <link rel="stylesheet" type="text/css" href="http://fonts.googleapis.com/css?family=Merriweather:300,700,700italic,300italic|Open+Sans:700,400" />
-    <!-- Customisation  -->
-    <link rel="stylesheet" type="text/css" href="../assets/css/main.css" />
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tensor Differentiation | Ranjan Mondal</title>
+    <meta name="description" content="How to differentiate a scalar, vector or matrix with respect to a vector or matrix: the rules of calculus you need before deep learning.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], tags: 'ams' } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
-<body class="post-template">
-
-    <header class="main-header post-head no-cover">
-    <nav class="main-nav  clearfix">
-        <a class="back-button icon-arrow-left" href="../../blog.html">Home</a>
-    </nav>
-</header>
-
-<main class="content" role="main">
-
-    <article class="post">
-
-        <header class="post-header">
-            <h1 class="post-title">Tensor differentiation</h1>
-            <section class="post-meta">                
-                <time class="post-date" datetime="2016-04-28">28 Apr 2016</time>
-                    on Tensor Calculus
-            </section>
-        </header>
-
-
-
-
-<section class="post-content">
-        <p>
-  Before going into Machine learning, one of the major concepts is needed  tensor calculus. To be more specific we need to know how to  differentiate   a scaler/vector/matrix with respect to  vector/matrix.
-        In this blog I  am going discuss that will be needed in to understand  Deep learning.
-	</p>
-
-	<p>P.S Please don't skip this blog if you don't love mathematics because I will not go deep into mathematics. </p>
-
-
-$
-\newcommand{\norm}[1]{\lVert #1 \rVert}
-\newcommand{\abs}[1]{| #1 |}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-\newcommand{\ind}{\mathbf{1}}
-\newcommand{\X}{\mathbf{x}}
-\newcommand{\A}{\mathbf{a}}
-\newcommand{\B}{\mathbf{b}}
-\newcommand{\Z}{\mathbf{z}}
-
-\newcommand{\ip}[2]{\langle #1, #2 \rangle}
-\newcommand{\NL}{\linebreak{NL}}
-\newcommand{\*}{\times}
-\newcommand{\pd}{\partial}
-$
-
-
-<h3>Differentiation of scalar with respect to vector/Matrix</h3>
-
-<p> Let the  function is  $f : \R^n \longrightarrow \R$, 
-The function is taking a input of  n  scalar variable(real value) and output a single scalar  real value.	<br/>
-let the n variable of the function is $x_1,x_2,... x_n$. 
-<br/>
-<p>
-So, $\mathbf {x}=\begin{bmatrix} x_1\\x_2\\x_3\\ ..\\.. \\ x_n\end{bmatrix} $  ; $ {\pd f(\X) \over \pd \X } =  \begin{bmatrix} \pd f(\X) \over \pd x_1 \\ \pd f(\X) \over \pd x_2 \\ ..\\ .. \\ \pd f(\X) \over \pd x_n   \end{bmatrix} $
-</p>
-
-$\X$ is a vector of length n. We can represent it as $n\* 1$ matrix.
-Derivative of $f(\X)$  with respect to  $\X$, i.e $\pd f(\X) \over\pd \X$  will be a vector of size $n\*1$
-when you do derivative  of a scalar with respect to vector the output  is always a vector as the size of vector by which you are doing derivative.
-<br/>
-
-<p>$Note:$ Similarly when you do derivative  of a  scalar with respect to matrix the output will always be a matrix as the size of the matrix by which you are doing derivative. You can visualize all this if you have done course in linear algebra Matrix calculus. 
-</p>
-
-
-<p>
-First let us see the Matrix  algebra which will help us to workout in practical  <br />
-Let $ \A,\X,\B $ is a vector of size in the form  $n\* 1$ . $A,X,C$ is matrix of size in the form $n\* m$.<br/>
- Note that"In the form" doesn't  mean exactly, like  in $\A^TX\B$, $\A$ may be of size  $n_1\* 1$ and $\B$ of size $n_2\* 1$ , as  $\A^TX\B$  is scalar and matrix multiplication property must hold so size of $X$  is $n_1\* n_2$ .
-So $\X^Ta ,&nbsp \A^T\X,&nbsp \X^T\A\X,$ &nbsp $ \A^TX\B,&nbsp  \A^TX^T\B ,&nbsp \A^TX^TCX\B,&nbsp (X\B+\B)^TC(X\A+\B)$  are all scalar.
-</p>
-
-<h5>Scalar with respect to Vector </h5>
+<body>
+    <nav class="nav"><a href="../../../index.html">Ranjan Mondal</a><a href="../../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Tensor Differentiation</h1>
+        <p class="date">Apr 2016 &middot; updated Dec 2026</p>
+        <p class="lead">How to differentiate a scalar, vector or matrix with respect to a vector or matrix: the rules of calculus you need before deep learning.</p>
+<h2>1. Notation and layout</h2>
+<p>Bold lower case letters are column vectors, capitals are matrices. We use two conventions, and stating them avoids most confusion:</p>
 <ul>
-<li>${\pd \A^T\X \over \pd \X} =\A$ &nbsp;&nbsp; as  $\A^T\X=\X^T\A$=scalar &nbsp;&nbsp; so&nbsp; ${\pd \X^T\A \over \pd \X} =\A$  </li>
-<li>${\pd \X^T A \X \over \pd X} = (A+A^T) \X $  </li>
-Note: $\X^TA\X$ is quadratic form of equation. By using this two we can do derivative of any scalar in matrix form
-</ul>
-<h5>Scalar with respect to Matrix </h5>
-<ul>
-
-<li>${\pd \A^TX\B  \over \pd X} = \A\B^T $  </li>
-<li>${\pd  (\A^TX^T\B)   \over \pd X} = {\pd  (\A^TX^T\B)^T  \over \pd X} ={\pd  ((X^T\B)^T\A)  \over \pd X} = {\pd  (\B^TX\A)  \over \pd X}= \B\A^T  $</li>
-as $\A^TX^T\B$ is scalar so $\A^TX^T\B=(\A^TX^T\B)^T $
-<li>${\pd \A^TX^TCX\B  \over \pd X} = C^TX \A \B^T +CX \B a^T$  </li>
-<li>${\pd (X\A+\B)^TC(X\A+\B)  \over \pd X} = {\pd ((X\A)^T+\B^T)C(X\A+\B)  \over \pd X}={\pd (\A^TX^T+\B^T)(CX\A+C\B))  \over \pd X}$
- $={{\pd \A^TX^TCX\A  \over \pd X} + {\pd \A^TX^TC\B  \over \pd X} + {\pd \B^TCX\A  \over \pd X} +{\pd \B^TC\B  \over \pd X }}= {C^TX \A \A^T +CX \A \A^T+C\B\A^T+ (\B^TC)^T \A^T +0 } $
-$ = { (C^TX\A + C\B +CX \A +C^T\B)\A^T} = {(C+ C^T)(X\A+\B)\A^T } $
-</li>
+<li>For a <b>scalar</b> $f$, the gradient has the <i>same shape</i> as the variable: $\big(\tfrac{\partial f}{\partial X}\big)_{ij} = \tfrac{\partial f}{\partial X_{ij}}$.</li>
+<li>For a <b>vector</b> function $\mathbf{y} \in \mathbb{R}^m$ of $\mathbf{x}\in\mathbb{R}^n$, the Jacobian is $m \times n$: $J_{ij} = \tfrac{\partial y_i}{\partial x_j}$.</li>
 </ul>
 
+<h2>2. Scalar by vector</h2>
+<p>For $f:\mathbb{R}^n \to \mathbb{R}$,</p>
+$$\nabla_{\mathbf{x}} f = \begin{bmatrix} \partial f/\partial x_1 \\ \vdots \\ \partial f/\partial x_n\end{bmatrix}.$$
+<p>The two basic identities are</p>
+$$\frac{\partial\, \mathbf{a}^\top\mathbf{x}}{\partial \mathbf{x}} = \mathbf{a}, \qquad \frac{\partial\, \mathbf{x}^\top A \mathbf{x}}{\partial \mathbf{x}} = (A + A^\top)\mathbf{x}.$$
+<p><b>Proof of the second.</b> Write $f = \sum_{i,j} A_{ij}x_i x_j$. Then $\partial f/\partial x_k = \sum_j A_{kj}x_j + \sum_i A_{ik}x_i = (A\mathbf{x})_k + (A^\top\mathbf{x})_k$. $\;\square$</p>
 
+<h2>3. Scalar by matrix</h2>
+<p>Let $X \in \mathbb{R}^{n\times m}$. Then:</p>
+$$\begin{aligned}
+\frac{\partial\, \mathbf{a}^\top X \mathbf{b}}{\partial X} &= \mathbf{a}\mathbf{b}^\top, &
+\frac{\partial\, \mathbf{a}^\top X^\top \mathbf{b}}{\partial X} &= \mathbf{b}\mathbf{a}^\top, \\
+\frac{\partial\, \mathrm{tr}(AX)}{\partial X} &= A^\top, &
+\frac{\partial\, \|X\|_F^2}{\partial X} &= 2X, \\
+\frac{\partial\, \mathbf{a}^\top X^\top C X \mathbf{b}}{\partial X} &= C^\top X \mathbf{a}\mathbf{b}^\top + C X \mathbf{b}\mathbf{a}^\top, &
+\frac{\partial\, \log|\det X|}{\partial X} &= X^{-\top} \quad (n=m).
+\end{aligned}$$
+<p>A frequent case, with $\mathbf{u} = X\mathbf{a}+\mathbf{b}$:</p>
+$$\frac{\partial\, \mathbf{u}^\top C \mathbf{u}}{\partial X} = (C + C^\top)(X\mathbf{a}+\mathbf{b})\,\mathbf{a}^\top.$$
 
-<h3>Vector/matrix with respect to vector </h3>
-<p>
-When you  derivative a vector  with respect to  a vector out come will be a matrix. For example if  $\X$ has shape of  $n\* 1$ and $\Z$ has shape of  $m\* 1$
-then $ {\pd \X^T \over \pd \Z}$ is a matrix of shape $m\*n$.<p>
-<p>
-Trick to remember(No mathematical logic): Derivative outcome shape is like multiplying to matrix.for the above example $\Z\X^T$ i.e  $m\* 1$  to $1\* n$ so the output shape is $m\*n$. 
+<h3>The differential method</h3>
+<p>Instead of memorising a table, compute $df$ and bring it to the form $df = \mathrm{tr}(G^\top dX)$. Then $G$ is the gradient. For the case above:</p>
+$$df = d\mathbf{u}^\top C\mathbf{u} + \mathbf{u}^\top C\, d\mathbf{u} = \mathbf{u}^\top (C + C^\top)\, dX\, \mathbf{a} = \mathrm{tr}\big(\mathbf{a}\,\mathbf{u}^\top(C+C^\top)\,dX\big),$$
+<p>so $G = (C+C^\top)\mathbf{u}\mathbf{a}^\top$.</p>
 
-<h5> Vector with respect to vector </h5>
-<ul>
-<li> ${\pd \X^T \over \pd \X}= I $</li>
-<li> ${\pd \X^TA \over \pd \X}= A $</li>
-<li> $ {\pd (A\X) \over \pd \Z}= {  A {\pd \X \over \pd \Z}} $ </li>
-</ul>
+<h2>4. Vector by vector</h2>
+$$\frac{\partial \mathbf{x}}{\partial \mathbf{x}} = I, \qquad \frac{\partial (A\mathbf{x})}{\partial \mathbf{x}} = A, \qquad \frac{\partial (A\mathbf{x}(\mathbf{z}))}{\partial \mathbf{z}} = A\,\frac{\partial\mathbf{x}}{\partial\mathbf{z}}.$$
+<p>For an element-wise function $\mathbf{y} = \phi(\mathbf{x})$, the Jacobian is diagonal: $J = \mathrm{diag}(\phi'(\mathbf{x}))$.</p>
 
-<h5> Matrix with respect to vector </h5>
-<ul>
-<li> ${ \pd X^{-1}\over \pd \Z } ={ X^{-1}{\pd X\over \pd \Z }X^{-1}} $ </li>
-<li> ${\pd AXB \over \pd \Z}= A{\pd X \over \pd \Z}B $</li>
-<li> ${\pd XY \over \pd \Z}= {X{\pd Y \over \pd \Z} + {\pd X \over \pd \Z}Y} $</li>
-</ul>
+<h2>5. Matrix by scalar</h2>
+<p>For matrices that depend on a scalar $z$:</p>
+$$\frac{\partial (AXB)}{\partial z} = A\frac{\partial X}{\partial z}B, \qquad \frac{\partial (XY)}{\partial z} = X\frac{\partial Y}{\partial z} + \frac{\partial X}{\partial z}Y, \qquad \frac{\partial X^{-1}}{\partial z} = -X^{-1}\frac{\partial X}{\partial z}X^{-1}.$$
+<p>The last one follows from differentiating $XX^{-1} = I$. Note the minus sign.</p>
 
-</p>
+<h2>6. Chain rule and backpropagation</h2>
+<p>If $\mathbf{y} = g(\mathbf{x})$ and $L = f(\mathbf{y})$, then $\nabla_{\mathbf{x}} L = J_g^\top \nabla_{\mathbf{y}} L$. For a linear layer $\mathbf{y} = W\mathbf{x} + \mathbf{b}$ with $\boldsymbol\delta = \nabla_{\mathbf{y}}L$:</p>
+$$\frac{\partial L}{\partial W} = \boldsymbol\delta\,\mathbf{x}^\top, \qquad \frac{\partial L}{\partial \mathbf{b}} = \boldsymbol\delta, \qquad \frac{\partial L}{\partial \mathbf{x}} = W^\top\boldsymbol\delta.$$
 
+<h3>Example: least squares</h3>
+<p>$L(\mathbf{w}) = \tfrac12\|X\mathbf{w}-\mathbf{y}\|^2$ gives $\nabla L = X^\top(X\mathbf{w}-\mathbf{y})$. Setting it to zero yields the normal equations $\mathbf{w}^* = (X^\top X)^{-1}X^\top\mathbf{y}$ when $X$ has full column rank.</p>
 
+<h3>Example: softmax with cross-entropy</h3>
+<p>With $p_i = e^{z_i}/\sum_j e^{z_j}$ and $L = -\sum_i y_i\log p_i$ for a one-hot $\mathbf{y}$, $L = -\sum_i y_i z_i + \log\sum_j e^{z_j}$, so $\nabla_{\mathbf{z}}L = \mathbf{p} - \mathbf{y}$.</p>
 
+<h2>7. Always check numerically</h2>
+<p>The central difference $\frac{f(x+h) - f(x-h)}{2h}$ has error $O(h^2)$.</p>
+<pre><code>import numpy as np
 
+rng = np.random.default_rng(0)
+C, X = rng.normal(size=(3, 3)), rng.normal(size=(3, 4))
+a, b = rng.normal(size=4), rng.normal(size=3)
+f = lambda X: (X @ a + b) @ C @ (X @ a + b)
 
+analytic = np.outer((C + C.T) @ (X @ a + b), a)
+numeric, h = np.zeros_like(X), 1e-5
+for idx in np.ndindex(X.shape):
+    E = np.zeros_like(X); E[idx] = h
+    numeric[idx] = (f(X + E) - f(X - E)) / (2 * h)
 
+print(np.abs(analytic - numeric).max())   # close to zero</code></pre>
 
-<h3>Further reading</h3>
-<p>Now you will be able to understand the  problems which are formulated with vector/matrix and optimized. For more reading about these topics in more detail(not in shortcut ;) ) here I have given some resource.
-<ul>
-  <li>
-  <a href="../assets/books/imm3274.pdf">The Matrix CookBook</a> </li>
-
-</ul>
-
-</p>
-
-</section>
-
-
-
-
-   <footer class="post-footer">
-            <!-- If we want to display author's name and bio -->
-            
-                <figure class="author-image">
-                    <a class="img" href="../../blog1.html" style="background-image: url(../assets/images/mars.jpg)">
-                    <span class="hidden">Ranjan's Picture</span></a>
-                </figure>
-                <section class="author">
-                    <!-- Author Name -->
-                    <!--<h4> Stephen Tu </h4> -->
-                    <!-- Author Bio -->
-                    <!--
-                    <p> 
-                        Here goes the author description. You might want to place some links too in here
-                    </p>
-                    -->
-                </section>                
-           
- 
-            
-     </footer>
-</article>
-
-
-
-
-
-</main>
-
-    <footer class="site-footer clearfix">
-      <section class="copyright">
-        <a href="../../blog1.html">ranjan's blog</a> 
-    </footer>
-    
-    <script type="text/javascript" src="../assets/js/jquery-1.11.1.min.js"></script>
-    <script type="text/javascript" src="../assets/js/jquery.fitvids.js"></script>
-    <script type="text/javascript" src="../assets/js/index.js"></script>
-
+<h2>Further reading</h2>
+<ul><li><a href="../assets/books/imm3274.pdf">The Matrix Cookbook</a></li></ul>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal &middot; <a href="../../all_blogs.html">All blog posts</a></footer>
 </body>
 </html>

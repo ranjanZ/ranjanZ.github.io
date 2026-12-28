@@ -1,126 +1,84 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-
-    <title>ranjan's blog - Random assortment of things</title>
-    <meta name="description" content="ranjan's blog" />
-
-    <meta name="HandheldFriendly" content="True" />
-    <meta name="MobileOptimized" content="320" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <script type="text/x-mathjax-config">
-        MathJax.Hub.Config({
-            tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}, 
-            TeX: {equationNumbers: {autoNumber: "AMS"}}
-        });
-    </script>
-    <script type="text/javascript" src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_HTML"></script>
-
-    <link rel="stylesheet" type="text/css" href="../assets/css/screen.css" />
-    <link rel="stylesheet" type="text/css" href="http://fonts.googleapis.com/css?family=Merriweather:300,700,700italic,300italic|Open+Sans:700,400" />
-    <!-- Customisation  -->
-    <link rel="stylesheet" type="text/css" href="../assets/css/main.css" />
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Basics of Machine Learning | Ranjan Mondal</title>
+    <meta name="description" content="Three ideas used everywhere in machine learning: KL divergence, transformation of random variables and maximum likelihood estimation.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], tags: 'ams' } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
-<body class="post-template">
+<body>
+    <nav class="nav"><a href="../../../index.html">Ranjan Mondal</a><a href="../../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Basics of Machine Learning</h1>
+        <p class="date">Oct 2016 &middot; updated Dec 2026</p>
+        <p class="lead">Three ideas used everywhere in machine learning: KL divergence, transformation of random variables and maximum likelihood estimation.</p>
+<h2>1. Kullback&ndash;Leibler divergence</h2>
+<p>For two densities $p$ and $q$,</p>
+$$\mathrm{KL}(p\,\|\,q) = \int p(x)\log\frac{p(x)}{q(x)}\,dx = H(p,q) - H(p),$$
+<p>where $H(p) = -\int p\log p$ is the entropy and $H(p,q) = -\int p\log q$ the cross-entropy. It measures the extra cost of describing samples from $p$ with a model $q$.</p>
+<h3>It is non-negative</h3>
+<p>Since $-\log$ is convex, Jensen's inequality gives</p>
+$$\mathrm{KL}(p\|q) = \mathbb{E}_p\Big[-\log\frac{q(x)}{p(x)}\Big] \ge -\log \mathbb{E}_p\Big[\frac{q(x)}{p(x)}\Big] = -\log\int_{p\gt 0} q(x)\,dx \ge -\log 1 = 0,$$
+<p>with equality only when $p = q$ almost everywhere.</p>
+<h3>It is not symmetric</h3>
+<p>Take Bernoulli distributions with $p = 0.5$ and $q = 0.9$ (in nats): $\mathrm{KL}(p\|q) \approx 0.511$ but $\mathrm{KL}(q\|p) \approx 0.368$. Minimising the forward divergence $\mathrm{KL}(p\|q)$ makes $q$ cover every mode of $p$; minimising the reverse $\mathrm{KL}(q\|p)$ makes $q$ concentrate on a mode.</p>
+<h3>Two Gaussians</h3>
+$$\mathrm{KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1-\mu_2)^2}{2\sigma_2^2} - \frac12.$$
 
-    <header class="main-header post-head no-cover">
-    <nav class="main-nav  clearfix">
-        <a class="back-button icon-arrow-left" href="../../blog1.html">Home</a>
-    </nav>
-</header>
-
-<main class="content" role="main">
-
-    <article class="post">
-
-        <header class="post-header">
-            <h1 class="post-title">Basic 1</h1>
-            <section class="post-meta">                
-                <time class="post-date" datetime="2016-10-28">28 Apr 2016</time>
-                    on Basic1	
-            </section>
-        </header>
-
-<section class="post-content">
-        <p>
-	There are some basic concepts which are very important to understand machine learning.
-	</p>
-	<ul>
-	<li>Kullback–Leibler(KL) divergence
-	<li>Transformation of random variables 
-	</ul>
-
-
-
-
-
-
-
-
-<h3> Kullback–Leibler(KL) divergence </h3>
-<p>
- ${KL(p||q) = \int_x p(x) log{p(x) \over q(x)} dx }$
-</p>
- 
-<p>
-This is a measure that will tell you the difference between two probability distributions. Here p and q are two probability distributions. $KL(p||q)$ is  zero when $p(x)=q(x)$ for all $x$. 
-
+<h2>2. Transformation of random variables</h2>
+<p>Let $X\in\mathbb{R}^n$ have density $f_X$ and let $Y = g(X)$ with $g$ invertible and differentiable. Probability mass is conserved, $f_Y(y)\,|dy| = f_X(x)\,|dx|$, so</p>
+$$f_Y(y) = f_X\big(g^{-1}(y)\big)\,\Big|\det J_{g^{-1}}(y)\Big|.$$
+<p>This needs input and output of the same dimension. When $g$ is not one-to-one, sum over all preimages of $y$.</p>
+<h3>Examples</h3>
 <ul>
-<li>$KL(p||q) \ge 0 $. [You can try to Prove]  </li>
-<li>More the value of $KL(p||q)$ more there is a difference between $p$ and $q$. </li>
-<li> $KL(p||q) \ne  KL(q||p)$. So these in not a symmetric measure</li>
+<li>If $X\sim\mathcal N(0,1)$ and $Y = \mu+\sigma X$ with $\sigma\gt0$, then $f_Y(y) = \frac1\sigma f_X\big(\tfrac{y-\mu}{\sigma}\big)$, the density of $\mathcal N(\mu,\sigma^2)$.</li>
+<li>If $Y = X^2$, the two preimages $\pm\sqrt y$ give $f_Y(y) = \frac{1}{\sqrt{2\pi y}}e^{-y/2}$, the $\chi^2_1$ density.</li>
 </ul>
-</p>
+<h3>Expectation without the new density</h3>
+$$\mathbb{E}_{Y\sim p_Y}[Y] = \mathbb{E}_{X\sim p_X}[g(X)].$$
+<p>This identity is what makes Monte Carlo estimates and the reparameterisation trick work. Normalising flows use the density formula directly. <a href="basic1_dir/transform.pdf">More on transformations (PDF)</a>.</p>
 
-<h3> Transformation of Random Variables </h3>
-<p>
-To clear your concept please read this <a href="basic1_dir/transform.pdf">pdf</a>.
-</p>
-
+<h2>3. Maximum likelihood estimation</h2>
+<h3>What and why</h3>
+<p>Given i.i.d. data $x_1,\dots,x_n$ and a model $p_\theta$, choose the parameters that make the data most probable:</p>
+$$\hat\theta = \arg\max_\theta \sum_{i=1}^n \log p_\theta(x_i).$$
+<p>As $n\to\infty$ the average log-likelihood tends to $\mathbb{E}_{p_{\text{data}}}[\log p_\theta]$, so MLE minimises $\mathrm{KL}(p_{\text{data}}\|p_\theta)$. Under regularity conditions it is consistent and asymptotically efficient:</p>
+$$\sqrt n\,(\hat\theta - \theta^*) \xrightarrow{d} \mathcal N\big(0, I(\theta^*)^{-1}\big),$$
+<p>where $I(\theta)$ is the Fisher information.</p>
+<h3>Example: a coin</h3>
+<p>With $k$ heads in $n$ tosses, $\ell(p) = k\log p + (n-k)\log(1-p)$. Setting $\ell'(p) = k/p - (n-k)/(1-p) = 0$ gives $\hat p = k/n$.</p>
+<h3>Example: a Gaussian</h3>
+$$\hat\mu = \frac1n\sum_i x_i, \qquad \hat\sigma^2 = \frac1n\sum_i (x_i-\hat\mu)^2.$$
+<p>The variance estimate is biased: $\mathbb{E}[\hat\sigma^2] = \frac{n-1}{n}\sigma^2$.</p>
+<h3>Where common losses come from</h3>
+<table>
+<tr><th>Assumption on $y$ given $x$</th><th>Negative log-likelihood</th></tr>
+<tr><td>Gaussian, fixed variance</td><td>squared error</td></tr>
+<tr><td>Laplace</td><td>absolute error</td></tr>
+<tr><td>Bernoulli</td><td>binary cross-entropy</td></tr>
+<tr><td>Categorical</td><td>cross-entropy</td></tr>
+</table>
+<h3>When it does not work</h3>
 <ul>
- <li>
-	<p>
-	 In General If $X$ be a $n$ dimensional continuous random vector with  density function $f(x)$. $Y$ be a $m$ dimensional continuous random vector and $Y=g(X)$.  Then probability density function of Y is
-	  <p>
-	  $f_Y(y)=f_X(g^{-1}(y))\times |J|$ 
-	  </p>
-	 where $|J_{m \times n}|$ is the dererminant(iff $m=n$) of jacobian.
-	</p>
-
- <li>
-	<p>From the above comcept we get a nice formula of expectation which is very useful. let $x$ follows distribution $p_x$   and $y$ folows  distribution $p_y$ and $g(x)=y$ then
-	<p>
-	$E_{x \sim p_{x}}[g(x)]=E_{y \sim p_{y}}[y]$ 
-	</p>
-	</p>
+<li><b>Little data:</b> three heads in three tosses gives $\hat p = 1$.</li>
+<li><b>Unbounded likelihood:</b> in a Gaussian mixture, centring one component on a data point and letting its variance go to zero sends the likelihood to infinity.</li>
+<li><b>No finite maximiser:</b> logistic regression on linearly separable data pushes the weights to infinity.</li>
+<li><b>Non-identifiable or wrong model:</b> several $\theta$ fit equally well, or MLE only finds the closest member of the family in KL.</li>
 </ul>
+<p>A common remedy is the <b>MAP estimate</b>, which adds a prior: $\arg\max_\theta \big[\sum_i\log p_\theta(x_i) + \log p(\theta)\big]$. A Gaussian prior is L2 regularisation. For the coin with a $\mathrm{Beta}(a,b)$ prior ($a,b\gt1$), $\hat p = \frac{k+a-1}{n+a+b-2}$.</p>
 
-
-<h3> Maximum Likelihood Estimation</h3>
-<p>why?</p>
-<p>when?</p>
-<p>Example</p>
-<p>when this will not work?</p>
-
-
-
-</section>
-
-
-</article>
-
-</main>
-    <footer class="site-footer clearfix">
-      <section class="copyright">
-        <a href="../../blog1.html">ranjan's blog</a> 
-    </footer>
-    <script type="text/javascript" src="../assets/js/jquery-1.11.1.min.js"></script>
-    <script type="text/javascript" src="../assets/js/jquery.fitvids.js"></script>
-    <script type="text/javascript" src="../assets/js/index.js"></script>
-
+<h2>Further reading</h2>
+<ul>
+<li><a href="basic1_dir/ml_convex_optimization.pdf">Convex optimisation for machine learning (PDF)</a></li>
+<li><a href="basic1_dir/convexity-soln.pdf">Convexity exercises with solutions (PDF)</a></li>
+</ul>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal &middot; <a href="../../all_blogs.html">All blog posts</a></footer>
 </body>
 </html>

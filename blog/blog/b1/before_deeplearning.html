@@ -1,226 +1,89 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-
-    <title>ranjan's blog - Random assortment of things</title>
-    <meta name="description" content="ranjan's blog" />
-
-    <meta name="HandheldFriendly" content="True" />
-    <meta name="MobileOptimized" content="320" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <script type="text/x-mathjax-config">
-        MathJax.Hub.Config({
-            tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}, 
-            TeX: {equationNumbers: {autoNumber: "AMS"}}
-        });
-    </script>
-    <script type="text/javascript" src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_HTML"></script>
-
-    <link rel="stylesheet" type="text/css" href="../assets/css/screen.css" />
-    <link rel="stylesheet" type="text/css" href="http://fonts.googleapis.com/css?family=Merriweather:300,700,700italic,300italic|Open+Sans:700,400" />
-    <!-- Customisation  -->
-    <link rel="stylesheet" type="text/css" href="../assets/css/main.css" />
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Neural Networks Fundamentals | Ranjan Mondal</title>
+    <meta name="description" content="From a single neuron to backpropagation and Adam: the foundations of deep learning.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], tags: 'ams' } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
-<body class="post-template">
+<body>
+    <nav class="nav"><a href="../../../index.html">Ranjan Mondal</a><a href="../../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Neural Networks Fundamentals</h1>
+        <p class="date">Apr 2016 &middot; updated Dec 2026</p>
+        <p class="lead">From a single neuron to backpropagation and Adam: the foundations of deep learning.</p>
+<h2>1. A single neuron</h2>
+<p>A neuron computes a weighted sum followed by a nonlinearity: $a = \phi(\mathbf w^\top\mathbf x + b)$. With a step function this is the perceptron, which separates the two sides of the hyperplane $\mathbf w^\top\mathbf x + b = 0$. It therefore cannot compute XOR.</p>
 
-    <header class="main-header post-head no-cover">
-    <nav class="main-nav  clearfix">
-        <a class="back-button icon-arrow-left" href="../../blog.html">Home</a>
-    </nav>
-</header>
+<h2>2. Layers</h2>
+<p>A multilayer perceptron stacks affine maps and nonlinearities. With $\mathbf a^{0} = \mathbf x$:</p>
+$$\mathbf z^{l} = W^{l}\mathbf a^{l-1} + \mathbf b^{l}, \qquad \mathbf a^{l} = \phi(\mathbf z^{l}), \qquad l = 1,\dots,L.$$
+<p>Without $\phi$ the whole network collapses to a single affine map.</p>
+<table>
+<tr><th>Activation</th><th>$\phi(z)$</th><th>$\phi'(z)$</th></tr>
+<tr><td>Sigmoid</td><td>$\sigma(z) = 1/(1+e^{-z})$</td><td>$\sigma(z)(1-\sigma(z)) \le 1/4$</td></tr>
+<tr><td>Tanh</td><td>$\tanh z$</td><td>$1-\tanh^2 z$</td></tr>
+<tr><td>ReLU</td><td>$\max(0,z)$</td><td>$1$ if $z\gt0$, $0$ if $z\lt0$</td></tr>
+</table>
+<h3>XOR with two ReLU units</h3>
+<p>Let $h_1 = \max(0, x_1+x_2)$, $h_2 = \max(0, x_1+x_2-1)$ and $y = h_1 - 2h_2$. The inputs $(0,0), (0,1), (1,0), (1,1)$ give $0, 1, 1, 0$.</p>
+<h3>Universal approximation</h3>
+<p>A network with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact set arbitrarily well. The theorem says nothing about how many units are needed or whether training will find the weights. Depth often needs far fewer units.</p>
 
-<main class="content" role="main">
+<h2>3. Loss</h2>
+<p>Training minimises $J(\theta) = \frac1N\sum_i L(f_\theta(\mathbf x_i), \mathbf y_i)$, typically squared error for regression and cross-entropy for classification.</p>
 
-    <article class="post">
+<h2>4. Backpropagation</h2>
+<p>Define the error at layer $l$ as $\boldsymbol\delta^{l} = \partial L/\partial\mathbf z^{l}$. Applying the chain rule from the output backwards:</p>
+$$\begin{aligned}
+\boldsymbol\delta^{L} &= \nabla_{\mathbf a^L}L \odot \phi'(\mathbf z^{L}), \\
+\boldsymbol\delta^{l} &= \big((W^{l+1})^\top\boldsymbol\delta^{l+1}\big)\odot\phi'(\mathbf z^{l}), \\
+\frac{\partial L}{\partial W^{l}} &= \boldsymbol\delta^{l}(\mathbf a^{l-1})^\top, \qquad \frac{\partial L}{\partial \mathbf b^{l}} = \boldsymbol\delta^{l}.
+\end{aligned}$$
+<p>(For a softmax output with cross-entropy, simply $\boldsymbol\delta^{L} = \mathbf p - \mathbf y$.) One backward pass costs about as much as a forward pass. See <a href="Tensor_differentiation.html">Tensor Differentiation</a> for the matrix rules.</p>
+<h3>Vanishing and exploding gradients</h3>
+<p>$\boldsymbol\delta^{l}$ is a product of many factors $\mathrm{diag}(\phi')W^\top$. If their norms are mostly below one the gradient vanishes, and above one it explodes. ReLU, residual connections $\mathbf a^{l} = \mathbf a^{l-1} + F(\mathbf a^{l-1})$, normalisation layers and careful initialisation all help.</p>
+<h3>Initialisation</h3>
+<p>To keep the variance of activations roughly constant across layers: Xavier uses $\mathrm{Var}(W_{ij}) = \frac{2}{n_{\text{in}}+n_{\text{out}}}$, and He initialisation for ReLU uses $\mathrm{Var}(W_{ij}) = \frac{2}{n_{\text{in}}}$.</p>
 
-        <header class="post-header">
-            <h1 class="post-title">Before going into Deep learning </h1>
-            <section class="post-meta">                
-                <time class="post-date" datetime="2016-04-28">28 Apr 2016</time>
-                    on Tensor Calculus
-            </section>
-        </header>
+<h2>5. Optimisation</h2>
+<p>With a mini-batch gradient $\mathbf g_t$, SGD with momentum is $\mathbf v_t = \mu\mathbf v_{t-1} + \mathbf g_t$, $\theta_t = \theta_{t-1} - \eta\mathbf v_t$. Adam adapts the step per parameter:</p>
+$$\begin{aligned}
+\mathbf m_t &= \beta_1\mathbf m_{t-1} + (1-\beta_1)\mathbf g_t, & \mathbf v_t &= \beta_2\mathbf v_{t-1} + (1-\beta_2)\mathbf g_t^{2}, \\
+\hat{\mathbf m}_t &= \frac{\mathbf m_t}{1-\beta_1^t}, \quad \hat{\mathbf v}_t = \frac{\mathbf v_t}{1-\beta_2^t}, & \theta_t &= \theta_{t-1} - \eta\,\frac{\hat{\mathbf m}_t}{\sqrt{\hat{\mathbf v}_t}+\epsilon}.
+\end{aligned}$$
+<h3>Regularisation</h3>
+<p>Weight decay adds $\frac\lambda2\|\theta\|^2$ to the loss. Dropout zeroes each activation with probability $p$ during training and scales the rest by $1/(1-p)$. Early stopping halts when validation loss stops improving.</p>
 
+<h2>6. A network from scratch</h2>
+<pre><code>import numpy as np
 
+rng = np.random.default_rng(0)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+y = np.array([[0], [1], [1], [0]], float)
+W1, b1 = rng.normal(size=(2, 8)), np.zeros(8)
+W2, b2 = rng.normal(size=(8, 1)), np.zeros(1)
 
+for step in range(5000):
+    h = np.tanh(X @ W1 + b1)
+    p = 1 / (1 + np.exp(-(h @ W2 + b2)))
+    d2 = (p - y) / len(X)              # sigmoid + cross-entropy
+    d1 = (d2 @ W2.T) * (1 - h**2)
+    W2 -= 0.5 * h.T @ d2;  b2 -= 0.5 * d2.sum(0)
+    W1 -= 0.5 * X.T @ d1;  b1 -= 0.5 * d1.sum(0)
 
-<section class="post-content">
-        <p>
-  Before going into Deep learning, one of the major concepts is needed  tensor calculus. To be more specific we need to know how to  differentiate   a scaler/vector/matrix with respect to  vector/matrix.
-        In this blog I  am going discuss that will be needed in to understand  Deep learning.
-	</p>
+print(p.round(2).ravel())              # close to [0, 1, 1, 0]</code></pre>
 
-	<p>P.S Please don't skip this blog if you don't love mathematics because I will not go deep into mathematics. </p>
-
-
-$
-\newcommand{\norm}[1]{\lVert #1 \rVert}
-\newcommand{\abs}[1]{| #1 |}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-\newcommand{\ind}{\mathbf{1}}
-\newcommand{\X}{\mathbf{x}}
-\newcommand{\A}{\mathbf{a}}
-\newcommand{\B}{\mathbf{b}}
-\newcommand{\Z}{\mathbf{z}}
-
-\newcommand{\ip}[2]{\langle #1, #2 \rangle}
-\newcommand{\NL}{\linebreak{NL}}
-\newcommand{\*}{\times}
-\newcommand{\pd}{\partial}
-$
-
-
-<h3>Differentiation of scalar with respect to vector/Matrix</h3>
-
-<p> Let the  function is  $f : \R^n \longrightarrow \R$, 
-The function is taking a input of  n  scalar variable(real value) and output a single scalar  real value.	<br/>
-let the n variable of the function is $x_1,x_2,... x_n$. 
-<br/>
-<p>
-So, $\mathbf {x}=\begin{bmatrix} x_1\\x_2\\x_3\\ ..\\.. \\ x_n\end{bmatrix} $  ; $ {\pd f(\X) \over \pd \X } =  \begin{bmatrix} \pd f(\X) \over \pd x_1 \\ \pd f(\X) \over \pd x_2 \\ ..\\ .. \\ \pd f(\X) \over \pd x_n   \end{bmatrix} $
-</p>
-
-$\X$ is a vector of length n. We can represent it as $n\* 1$ matrix.
-Derivative of $f(\X)$  with respect to  $\X$, i.e $\pd f(\X) \over\pd \X$  will be a vector of size $n\*1$
-when you do derivative  of a scalar with respect to vector the output  is always a vector as the size of vector by which you are doing derivative.
-<br/>
-
-<p>$Note:$ Similarly when you do derivative  of a  scalar with respect to matrix the output will always be a matrix as the size of the matrix by which you are doing derivative. You can visualize all this if you have done course in linear algebra Matrix calculus. 
-</p>
-
-
-<p>
-First let us see the Matrix  algebra which will help us to workout in practical  <br />
-Let $ \A,\X,\B $ is a vector of size in the form  $n\* 1$ . $A,X,C$ is matrix of size in the form $n\* m$.<br/>
- Note that"In the form" doesn't  mean exactly, like  in $\A^TX\B$, $\A$ may be of size  $n_1\* 1$ and $\B$ of size $n_2\* 1$ , as  $\A^TX\B$  is scalar and matrix multiplication property must hold so size of $X$  is $n_1\* n_2$ .
-So $\X^Ta ,&nbsp \A^T\X,&nbsp \X^T\A\X,$ &nbsp $ \A^TX\B,&nbsp  \A^TX^T\B ,&nbsp \A^TX^TCX\B,&nbsp (X\B+\B)^TC(X\A+\B)$  are all scalar.
-</p>
-
-<h5>Scalar with respect to Vector </h5>
-<ul>
-<li>${\pd \A^T\X \over \pd \X} =\A$ &nbsp;&nbsp; as  $\A^T\X=\X^T\A$=scalar &nbsp;&nbsp; so&nbsp; ${\pd \X^T\A \over \pd \X} =\A$  </li>
-<li>${\pd \X^T A \X \over \pd X} = (A+A^T) \X $  </li>
-Note: $\X^TA\X$ is quadratic form of equation. By using this two we can do derivative of any scalar in matrix form
-</ul>
-<h5>Scalar with respect to Matrix </h5>
-<ul>
-
-<li>${\pd \A^TX\B  \over \pd X} = \A\B^T $  </li>
-<li>${\pd  (\A^TX^T\B)   \over \pd X} = {\pd  (\A^TX^T\B)^T  \over \pd X} ={\pd  ((X^T\B)^T\A)  \over \pd X} = {\pd  (\B^TX\A)  \over \pd X}= \B\A^T  $</li>
-as $\A^TX^T\B$ is scalar so $\A^TX^T\B=(\A^TX^T\B)^T $
-<li>${\pd \A^TX^TCX\B  \over \pd X} = C^TX \A \B^T +CX \B a^T$  </li>
-<li>${\pd (X\A+\B)^TC(X\A+\B)  \over \pd X} = {\pd ((X\A)^T+\B^T)C(X\A+\B)  \over \pd X}={\pd (\A^TX^T+\B^T)(CX\A+C\B))  \over \pd X}$
- $={{\pd \A^TX^TCX\A  \over \pd X} + {\pd \A^TX^TC\B  \over \pd X} + {\pd \B^TCX\A  \over \pd X} +{\pd \B^TC\B  \over \pd X }}= {C^TX \A \A^T +CX \A \A^T+C\B\A^T+ (\B^TC)^T \A^T +0 } $
-$ = { (C^TX\A + C\B +CX \A +C^T\B)\A^T} = {(C+ C^T)(X\A+\B)\A^T } $
-</li>
-</ul>
-
-
-
-<h3>Vector/matrix with respect to vector </h3>
-<p>
-When you  derivative a vector  with respect to  a vector out come will be a matrix. For example if  $\X$ has shape of  $n\* 1$ and $\Z$ has shape of  $m\* 1$
-then $ {\pd \X^T \over \pd \Z}$ is a matrix of shape $m\*n$.<p>
-<p>
-Trick to remember(No mathematical logic): Derivative outcome shape is like multiplying to matrix.for the above example $\Z\X^T$ i.e  $m\* 1$  to $1\* n$ so the output shape is $m\*n$. 
-
-<h5> Vector with respect to vector </h5>
-<ul>
-<li> ${\pd \X^T \over \pd \X}= I $</li>
-<li> ${\pd \X^TA \over \pd \X}= A $</li>
-<li> $ {\pd (A\X) \over \pd \Z}= {  A {\pd \X \over \pd \Z}} $ </li>
-</ul>
-
-<h5> Matrix with respect to vector </h5>
-<ul>
-<li> ${ \pd X^{-1}\over \pd \Z } ={ X^{-1}{\pd X\over \pd \Z }X^{-1}} $ </li>
-<li> ${\pd AXB \over \pd \Z}= A{\pd X \over \pd \Z}B $</li>
-<li> ${\pd XY \over \pd \Z}= {X{\pd Y \over \pd \Z} + {\pd X \over \pd \Z}Y} $</li>
-</ul>
-
-</p>
-
-
-<h3> Kullback–Leibler(KL) divergence </h3>
-<p>
- ${KL(p||q) = \int_x p(x) log{p(x) \over q(x)} dx }$
-</p>
- 
-<p>
-This is a measure that will tell you the difference between two probability distributions. Here p and q are two probability distributions. $KL(p||q)$ is  zero when $p(x)=q(x)$ for all $x$. 
-
-<ul>
-<li>$KL(p||q) \ge 0 $. [You can try to Prove]  </li>
-<li>More the value of $KL(p||q)$ more there is a difference between $p$ and $q$. </li>
-<li> $KL(p||q) \ne  KL(q||p)$. So these in not a symmetric measure</li>
-</ul>
-
-
-
-
-</p>
-
-
-
-
-
-<h3>Further reading</h3>
-<p>Now you will be able to understand the  problems which are formulated with vector/matrix and optimized. For more reading about these topics in more detail(not in shortcut ;) ) here I have given some resource.
-<ul>
-  <li>
-  <a href="../assets/books/imm3274.pdf">The Matrix CookBook</a> </li>
-
-</ul>
-
-</p>
-
-</section>
-
-
-
-
-   <footer class="post-footer">
-            <!-- If we want to display author's name and bio -->
-            
-                <figure class="author-image">
-                    <a class="img" href="../../blog1.html" style="background-image: url(../assets/images/mars.jpg)">
-                    <span class="hidden">Ranjan's Picture</span></a>
-                </figure>
-                <section class="author">
-                    <!-- Author Name -->
-                    <!--<h4> Stephen Tu </h4> -->
-                    <!-- Author Bio -->
-                    <!--
-                    <p> 
-                        Here goes the author description. You might want to place some links too in here
-                    </p>
-                    -->
-                </section>                
-           
- 
-            
-     </footer>
-</article>
-
-
-
-
-
-</main>
-
-    <footer class="site-footer clearfix">
-      <section class="copyright">
-        <a href="../../blog1.html">ranjan's blog</a> 
-    </footer>
-    
-    <script type="text/javascript" src="../assets/js/jquery-1.11.1.min.js"></script>
-    <script type="text/javascript" src="../assets/js/jquery.fitvids.js"></script>
-    <script type="text/javascript" src="../assets/js/index.js"></script>
-
+<h2>7. Beyond the weighted sum</h2>
+<p>Neurons need not be linear. Morphological neurons, the subject of my PhD thesis, use the dilation and erosion operators of mathematical morphology:</p>
+$$(\mathbf x\oplus\mathbf w) = \max_j\,(x_j + w_j), \qquad (\mathbf x\ominus\mathbf w) = \min_j\,(x_j - w_j).$$
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal &middot; <a href="../../all_blogs.html">All blog posts</a></footer>
 </body>
 </html>
