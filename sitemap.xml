@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ranjanz.github.io/</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog2.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/all_blogs.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/Tensor_differentiation.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/basic1.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/before_deeplearning.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/deeplearning_product.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/django_api_blog.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/blog/b1/resources.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/1-mdp.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/2-model-free.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/3-policy-gradient.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/4-imitation.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/5-incremental.html</loc></url>
+  <url><loc>https://ranjanz.github.io/rl-lab/6-trading-agents.html</loc></url>
+  <url><loc>https://ranjanz.github.io/other_pages/publication.html</loc></url>
+</urlset>

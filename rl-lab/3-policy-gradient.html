@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Policy Gradients | RL Lab Ideas | Ranjan Mondal</title>
+    <meta name="description" content="Learning the policy directly: REINFORCE, baselines, actor-critic and PPO, with worked examples.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Policy Gradients">
+    <meta property="og:description" content="Learning the policy directly: REINFORCE, baselines, actor-critic and PPO, with worked examples.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/rl-lab/3-policy-gradient.html">
+    <link rel="canonical" href="https://ranjanz.github.io/rl-lab/3-policy-gradient.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../blog/post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../index.html">Ranjan Mondal</a><a href="index.html">RL Lab Ideas</a></nav>
+    <main>
+        <h1>Policy Gradients</h1>
+        <p class="date">RL Lab Ideas &middot; Dec 2026</p>
+        <p class="lead">Learning the policy directly: REINFORCE, baselines, actor-critic and PPO, with worked examples.</p>
+<p>Instead of learning $Q$ and then taking the maximum, parametrise the policy $\pi_\theta$ and climb the gradient of $J(\theta) = \mathbb E_{\tau\sim\pi_\theta}[G(\tau)]$.</p>
+
+<h2>1. The policy gradient theorem, step by step</h2>
+<ol>
+<li>$J(\theta) = \sum_\tau p_\theta(\tau)\,G(\tau)$.</li>
+<li>Use the identity $\nabla p_\theta = p_\theta\,\nabla\log p_\theta$, so $\nabla J = \mathbb E[\nabla\log p_\theta(\tau)\,G(\tau)]$.</li>
+<li>$p_\theta(\tau) = p(s_0)\prod_t \pi_\theta(a_t\mid s_t)\,P(s_{t+1}\mid s_t,a_t)$. Only $\pi_\theta$ depends on $\theta$, so the unknown $P$ drops out.</li>
+<li>An action cannot affect earlier rewards, so weight it by the return that follows:</li>
+</ol>
+$$\nabla_\theta J = \mathbb E\Big[\sum_t \nabla_\theta\log\pi_\theta(a_t\mid s_t)\,G_t\Big].$$
+<p>(With discounting, the exact formula also weights step $t$ by $\gamma^t$; most implementations drop it.)</p>
+
+<h2>2. Softmax policy by hand</h2>
+<p>Two actions, $\pi(a) = e^{\theta_a}/\sum_b e^{\theta_b}$, and $\nabla_{\theta_b}\log\pi(a) = \mathbf 1[a=b] - \pi(b)$.</p>
+<p><b>Example.</b> Start at $\theta = (0,0)$, so $\pi = (0.5, 0.5)$. Choose $a_1$, receive reward 1, use $\alpha = 0.2$. The gradient is $(0.5, -0.5)$, so $\theta = (0.1, -0.1)$ and $\pi(a_1) = \sigma(0.2) \approx 0.550$. The rewarded action became more likely.</p>
+
+<h2>3. Baselines reduce variance</h2>
+<p>If every reward is positive, every chosen action gets pushed up. Subtract a baseline $b(s)$:</p>
+$$\nabla J = \mathbb E\big[\nabla\log\pi_\theta(a\mid s)\,(G - b(s))\big].$$
+<p>This adds no bias because $\mathbb E_a[\nabla\log\pi(a\mid s)] = \nabla\sum_a\pi(a\mid s) = \nabla 1 = 0$.</p>
+<p><b>Example.</b> Rewards are 10 for $a_1$ and 9 for $a_2$. Without a baseline, picking the worse $a_2$ still raises its probability strongly. With $b = 9.5$, picking $a_2$ gives $9 - 9.5 = -0.5$ and lowers it.</p>
+
+<h2>4. Actor-critic</h2>
+<p>The <b>actor</b> is $\pi_\theta$; the <b>critic</b> $V_w$ is the baseline, learned by TD. The TD error estimates the advantage:</p>
+$$\delta_t = r_t + \gamma V_w(s_{t+1}) - V_w(s_t), \quad w \leftarrow w + \alpha_w\delta_t\nabla V_w(s_t), \quad \theta\leftarrow\theta + \alpha_\theta\delta_t\nabla\log\pi_\theta(a_t\mid s_t).$$
+<p><b>Generalised advantage estimation</b> mixes short and long horizons: $\hat A_t = \sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}$. $\lambda = 0$ is plain TD; $\lambda = 1$ is Monte Carlo minus the baseline.</p>
+
+<h2>5. PPO</h2>
+<p>Large policy steps can destroy a good policy. PPO clips the probability ratio $\rho_t = \pi_\theta/\pi_{\text{old}}$:</p>
+$$L = \mathbb E\big[\min\big(\rho_t\hat A_t,\; \mathrm{clip}(\rho_t, 1-\varepsilon, 1+\varepsilon)\,\hat A_t\big)\big].$$
+<p><b>Example,</b> $\varepsilon = 0.2$, $\rho = 1.5$. If $A = 2$: $\min(3, 2.4) = 2.4$, so there is no reward for moving further. If $A = -2$: $\min(-3, -2.4) = -3$, so the gradient stays active to undo the mistake.</p>
+<p>PPO reuses a batch for a few steps but is still essentially on-policy. <b>DDPG, TD3 and SAC</b> are off-policy actor-critics for continuous actions such as position size.</p>
+
+<h2>Value-based or policy-based?</h2>
+<table>
+<tr><th></th><th>Value-based (Q-learning, DQN)</th><th>Policy gradient (PPO)</th></tr>
+<tr><td>Actions</td><td>best for a few discrete ones</td><td>discrete or continuous</td></tr>
+<tr><td>Stochastic policies</td><td>only through exploration</td><td>natural</td></tr>
+<tr><td>Data use</td><td>efficient, off-policy</td><td>hungry, on-policy</td></tr>
+<tr><td>Stability</td><td>can diverge</td><td>smoother, may stop at a local optimum</td></tr>
+</table>
+        <p class="pager"><a href="2-model-free.html">&larr; 2. Learning from experience</a><a href="4-imitation.html">4. Imitation learning &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal</footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imitation Learning | RL Lab Ideas | Ranjan Mondal</title>
+    <meta name="description" content="Learning from an expert: behaviour cloning, why errors compound, DAgger, inverse RL and GAIL.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Imitation Learning">
+    <meta property="og:description" content="Learning from an expert: behaviour cloning, why errors compound, DAgger, inverse RL and GAIL.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/rl-lab/4-imitation.html">
+    <link rel="canonical" href="https://ranjanz.github.io/rl-lab/4-imitation.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../blog/post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../index.html">Ranjan Mondal</a><a href="index.html">RL Lab Ideas</a></nav>
+    <main>
+        <h1>Imitation Learning</h1>
+        <p class="date">RL Lab Ideas &middot; Dec 2026</p>
+        <p class="lead">Learning from an expert: behaviour cloning, why errors compound, DAgger, inverse RL and GAIL.</p>
+<p>Sometimes a reward is hard to write but an expert is easy to watch. Imitation learning uses demonstrations $(s, a^*)$.</p>
+
+<h2>1. Behaviour cloning</h2>
+<p>Treat it as supervised learning:</p>
+$$\hat\theta = \arg\max_\theta \sum_{(s,a^*)\in\mathcal D}\log\pi_\theta(a^*\mid s).$$
+<p><b>Example.</b> A trader's log says "buy" in 80 of 100 cases where momentum was positive. The maximum likelihood policy is $\pi(\text{buy}\mid \text{momentum}\gt0) = 0.8$.</p>
+
+<h2>2. Why small errors compound</h2>
+<p>Supervised learning assumes test data look like training data. Here the learner's own mistakes take it to states the expert never visited.</p>
+<p><b>Example.</b> A tightrope walker errs with probability $\epsilon = 0.01$ per step and never recovers. Each step after the fall costs 1. Over $T = 100$ steps the expected cost is</p>
+$$\sum_{t=1}^{T}\big(1-(1-\epsilon)^t\big) \approx 37.2,$$
+<p>far more than the $\epsilon T = 1$ we would expect if mistakes were independent. In general behaviour cloning can cost $O(\epsilon T^2)$.</p>
+
+<h2>3. DAgger (Dataset Aggregation)</h2>
+<ol>
+<li>Train $\pi_1$ on expert demonstrations.</li>
+<li>Let the <b>learner</b> act and record the states it reaches.</li>
+<li>Ask the expert what they would do in those states.</li>
+<li>Add them to the dataset, retrain, and repeat.</li>
+</ol>
+<p>When mistakes are recoverable, the cost grows only linearly in $T$.</p>
+
+<h2>4. Experiment: stay near the centre</h2>
+<p>The agent moves on a line and should stay near 0, while rare strong gusts push it far away.</p>
+<pre><code>import numpy as np
+
+N = 10                                   # positions -10..10, the target is 0
+def expert(s):                           # always steer back to the centre
+    return -1 if s &gt; 0 else 1
+
+def rollout(policy, rng, T=200):
+    s, states = 0, []
+    for _ in range(T):
+        states.append(s)
+        gust = rng.choice([-1, 0, 1])
+        if rng.random() &lt; 0.01:          # rare strong gust
+            gust = rng.choice([-6, 6])
+        s = int(np.clip(s + policy(s) + gust, -N, N))
+    return states
+
+def make_policy(data):                   # unseen state: the learner guesses "right"
+    return lambda s: data.get(s, 1)
+
+def cost(policy, seed=1):
+    rng = np.random.default_rng(seed)
+    return np.mean([np.mean([abs(s) for s in rollout(policy, rng)]) for _ in range(500)])
+
+rng = np.random.default_rng(0)
+data = {s: expert(s) for s in rollout(expert, rng, T=30)}    # behaviour cloning
+print("expert ", round(float(cost(expert)), 2))
+print("BC     ", round(float(cost(make_policy(data))), 2), "states seen:", len(data))
+
+for i in range(5):                                           # DAgger
+    for s in rollout(make_policy(data), rng):                # learner drives
+        data[s] = expert(s)                                  # expert labels
+    print("DAgger", i + 1, round(float(cost(make_policy(data))), 2), "states seen:", len(data))</code></pre>
+<table>
+<tr><th>Policy</th><th>Average distance from centre</th><th>States seen</th></tr>
+<tr><td>Expert</td><td>1.00</td><td>all</td></tr>
+<tr><td>Behaviour cloning</td><td>4.12</td><td>6</td></tr>
+<tr><td>DAgger, round 1</td><td>1.97</td><td>12</td></tr>
+<tr><td>DAgger, round 2</td><td>1.00</td><td>16</td></tr>
+</table>
+<p>Cloning fails only in states it never saw. Two rounds of asking the expert there close the gap.</p>
+
+<h2>5. Inverse reinforcement learning</h2>
+<p>Recover the reward the expert seems to optimise. With $R(s) = w^\top\phi(s)$, find $w$ such that the expert's discounted feature counts $\mu_E = \mathbb E\big[\sum_t\gamma^t\phi(s_t)\big]$ beat those of other policies:</p>
+$$w^\top\mu_E \ge w^\top\mu_\pi \quad \text{for all } \pi.$$
+<p>Many rewards satisfy this ($w = 0$ does), so we add a principle. Maximum entropy IRL assumes $P(\tau)\propto\exp(R_w(\tau))$.</p>
+
+<h2>6. GAIL</h2>
+<p>A discriminator $D$ tries to tell the learner's state-action pairs from the expert's, and the policy tries to fool it:</p>
+$$\min_\pi\max_D\; \mathbb E_\pi[\log D(s,a)] + \mathbb E_{E}[\log(1 - D(s,a))] - \lambda H(\pi).$$
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th>Method</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Behaviour cloning</td><td>simple, no environment needed</td><td>compounding errors</td></tr>
+<tr><td>DAgger</td><td>fixes the distribution shift</td><td>needs an expert on call</td></tr>
+<tr><td>IRL</td><td>reward can transfer to new situations</td><td>ambiguous and expensive</td></tr>
+<tr><td>GAIL</td><td>strong with few demonstrations</td><td>needs interaction; adversarial training is unstable</td></tr>
+</table>
+<p>No imitator reliably exceeds its expert. A common recipe is to clone first, then improve with RL. In trading, note that other people's decisions are only useful if you also know what they knew at the time.</p>
+        <p class="pager"><a href="3-policy-gradient.html">&larr; 3. Policy gradients</a><a href="5-incremental.html">5. Incremental learning &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal</footer>
+</body>
+</html>

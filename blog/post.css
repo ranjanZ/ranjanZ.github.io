@@ -24,3 +24,5 @@ img { max-width: 100%; height: auto; }
 figcaption { color: var(--muted); font-size: .875rem; }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
 footer { margin-top: 3.5rem; padding-top: 1.5rem; padding-bottom: 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-weight: 500; }
+.pager a:only-child { margin-left: auto; }

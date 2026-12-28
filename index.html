@@ -4,13 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ranjan Mondal | Researcher at Mohamed bin Zayed University of Artificial Intelligence</title>
-    <meta name="description" content="Ranjan Mondal is a researcher at Mohamed bin Zayed University of Artificial Intelligence, United Arab Emirates, building and fine-tuning LLM reasoning models for the Energy AI project.">
+    <meta name="description" content="Ranjan Mondal is a researcher at Mohamed bin Zayed University of Artificial Intelligence, United Arab Emirates, building LLM reasoning models for Energy AI. PhD from the Indian Statistical Institute (ISI). Publications, blog and RL Lab.">
     <meta property="og:title" content="Ranjan Mondal | Researcher at Mohamed bin Zayed University of Artificial Intelligence">
     <meta property="og:description" content="Building and fine-tuning LLM reasoning models for Energy AI.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ranjanz.github.io/">
     <meta property="og:image" content="https://ranjanz.github.io/scripts/images/small.JPG">
     <link rel="canonical" href="https://ranjanz.github.io/">
+    <meta name="author" content="Ranjan Mondal">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Ranjan Mondal",
+  "url": "https://ranjanz.github.io/",
+  "image": "https://ranjanz.github.io/scripts/images/small.JPG",
+  "jobTitle": "Researcher",
+  "worksFor": {
+    "@type": "CollegeOrUniversity",
+    "name": "Mohamed bin Zayed University of Artificial Intelligence",
+    "alternateName": "MBZUAI",
+    "url": "https://mbzuai.ac.ae/"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Indian Statistical Institute",
+    "alternateName": "ISI",
+    "url": "https://www.isical.ac.in/"
+  },
+  "workLocation": {
+    "@type": "Place",
+    "name": "Office B.2.27, Mohamed bin Zayed University of Artificial Intelligence"
+  },
+  "knowsAbout": [
+    "Reinforcement learning",
+    "Large language models",
+    "Machine learning",
+    "Computer vision"
+  ],
+  "sameAs": [
+    "https://scholar.google.com/citations?user=JWuX_HsAAAAJ",
+    "https://github.com/ranjanZ",
+    "https://linkedin.com/in/ranjan-mondal-176b0362/"
+  ]
+}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -50,6 +88,7 @@
         h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1.1; letter-spacing: -.02em; }
         .role { margin: .75rem 0 1.5rem; font-size: 1.1875rem; line-height: 1.5; color: var(--accent); font-weight: 500; }
         .intro { max-width: 60ch; font-size: 1.0625rem; }
+        .office { margin-top: 1rem; color: var(--muted); }
         .links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.75rem; list-style: none; font-weight: 500; }
         .hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
 
@@ -89,6 +128,7 @@
                 <li><a href="#experience">Experience</a></li>
                 <li><a href="#publications">Publications</a></li>
                 <li><a href="#blog">Blog</a></li>
+                <li><a href="#rl-lab">RL Lab</a></li>
             </ul>
         </div>
     </nav>
@@ -97,8 +137,9 @@
         <div class="wrap">
             <div>
                 <h1>Ranjan Mondal</h1>
-                <p class="role">Researcher, Mohamed bin Zayed University of Artificial Intelligence, United Arab Emirates</p>
-                <p class="intro">I build and fine-tune LLM reasoning models for the Energy AI project at Mohamed bin Zayed University of Artificial Intelligence, United Arab Emirates. I hold a PhD in Machine Learning from the Indian Statistical Institute, Kolkata, and previously worked in applied AI at JP Morgan Chase and Samsung Research.</p>
+                <p class="role">Researcher, <a href="https://mbzuai.ac.ae/" target="_blank" rel="noopener">Mohamed bin Zayed University of Artificial Intelligence</a>, United Arab Emirates</p>
+                <p class="intro">I build and fine-tune LLM reasoning models for the Energy AI project at Mohamed bin Zayed University of Artificial Intelligence, United Arab Emirates. I hold a PhD in Machine Learning from the <a href="https://www.isical.ac.in/" target="_blank" rel="noopener">Indian Statistical Institute (ISI)</a>, Kolkata, and previously worked in applied AI at JP Morgan Chase and Samsung Research.</p>
+                <p class="office">Office: B.2.27, MBZUAI, Abu Dhabi</p>
                 <ul class="links">
                     <li><a href="mailto:ranjan.rev@gmail.com">ranjan.rev@gmail.com</a></li>
                     <li><a href="https://scholar.google.com/citations?user=JWuX_HsAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
@@ -210,6 +251,32 @@
                 </ul>
                 <p class="more"><a href="blog/all_blogs.html">All blog posts</a></p>
             </div>
+        </section>
+        <section id="rl-lab">
+            <h2>RL Lab Ideas</h2>
+            <div>
+                <p style="margin-bottom:1.75rem">Agents and reinforcement learning from the basics, towards agents that adapt to a trading environment.</p>
+                <ul class="list">
+                    <li class="row"><span class="when">Lesson 1</span><div><h3><a href="rl-lab/1-mdp.html">Markov decision processes</a></h3></div></li>
+                    <li class="row"><span class="when">Lesson 2</span><div><h3><a href="rl-lab/2-model-free.html">Learning from experience</a></h3></div></li>
+                    <li class="row"><span class="when">Lesson 3</span><div><h3><a href="rl-lab/3-policy-gradient.html">Policy gradients</a></h3></div></li>
+                    <li class="row"><span class="when">Lesson 4</span><div><h3><a href="rl-lab/4-imitation.html">Imitation learning</a></h3></div></li>
+                    <li class="row"><span class="when">Lesson 5</span><div><h3><a href="rl-lab/5-incremental.html">Incremental learning</a></h3></div></li>
+                    <li class="row"><span class="when">Lesson 6</span><div><h3><a href="rl-lab/6-trading-agents.html">Agents for trading</a></h3></div></li>
+                </ul>
+                <p class="more"><a href="rl-lab/index.html">Open the RL Lab</a></p>
+            </div>
+        </section>
+
+        <section id="links">
+            <h2>Links</h2>
+            <ul class="links" style="margin-top:0">
+                <li><a href="https://mbzuai.ac.ae/" target="_blank" rel="noopener">MBZUAI</a></li>
+                <li><a href="https://www.isical.ac.in/" target="_blank" rel="noopener">ISI Kolkata</a></li>
+                <li><a href="https://www.youtube.com/@Dalal_street_quants" target="_blank" rel="noopener">Dalal Street Quants (YouTube)</a></li>
+                <li><a href="other_pages/publication.html">Publications and code</a></li>
+                <li><a href="other_pages/gallery1.html">Painting gallery</a></li>
+            </ul>
         </section>
     </main>
 

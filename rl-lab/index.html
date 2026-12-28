@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RL Lab Ideas | RL Lab Ideas | Ranjan Mondal</title>
+    <meta name="description" content="Notes on agents and reinforcement learning, from first principles to agents that adapt to a trading environment.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="RL Lab Ideas">
+    <meta property="og:description" content="Notes on agents and reinforcement learning, from first principles to agents that adapt to a trading environment.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/rl-lab/">
+    <link rel="canonical" href="https://ranjanz.github.io/rl-lab/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../blog/post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../index.html">Ranjan Mondal</a><a href="index.html">RL Lab Ideas</a></nav>
+    <main>
+        <h1>RL Lab Ideas</h1>
+        <p class="date">RL Lab Ideas &middot; Dec 2026</p>
+        <p class="lead">Notes on agents and reinforcement learning, from first principles to agents that adapt to a trading environment.</p>
+<p>This is a working notebook. The question behind it: <b>how do we build an agent that keeps adapting when its environment changes, as a market does?</b> We start from the basics, explain every idea with maths and small examples, and list what works and what does not.</p>
+
+<h2>What is an agent?</h2>
+<p>An agent observes, chooses an action, and receives the consequences. It repeats this to reach a goal.</p>
+<pre><code>            action a_t
+   Agent  --------------&gt;  Environment
+     ^                          |
+     |   state s_t+1, reward r  |
+     +--------------------------+</code></pre>
+<table>
+<tr><th>Kind of agent</th><th>How it chooses</th><th>Example</th></tr>
+<tr><td>Rule-based</td><td>rules written by hand</td><td>buy when a short average crosses a long one</td></tr>
+<tr><td>Supervised</td><td>copies labelled decisions</td><td>imitation of an expert trader</td></tr>
+<tr><td>Reinforcement learning</td><td>maximises long-run reward</td><td>a position-sizing policy</td></tr>
+<tr><td>LLM agent</td><td>a language model plans and calls tools</td><td>read news, query data, propose an action</td></tr>
+</table>
+
+<h2>Lessons</h2>
+<ol><li><a href="1-mdp.html">Markov decision processes</a></li><li><a href="2-model-free.html">Learning from experience</a></li><li><a href="3-policy-gradient.html">Policy gradients</a></li><li><a href="4-imitation.html">Imitation learning</a></li><li><a href="5-incremental.html">Incremental learning</a></li><li><a href="6-trading-agents.html">Agents for trading</a></li></ol>
+
+<h2>Notation used throughout</h2>
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>$s, a, r$</td><td>state, action, reward</td></tr>
+<tr><td>$\pi(a\mid s)$</td><td>policy: probability of action $a$ in state $s$</td></tr>
+<tr><td>$\gamma$</td><td>discount factor, $0 \le \gamma \lt 1$</td></tr>
+<tr><td>$V(s),\; Q(s,a)$</td><td>expected discounted return from a state, or a state and action</td></tr>
+<tr><td>$\alpha$</td><td>learning rate (step size)</td></tr>
+<tr><td>$\epsilon$</td><td>probability of exploring</td></tr>
+</table>
+
+<h2>Open ideas to try next</h2>
+<ul>
+<li>Detect a regime change and raise the learning rate only then.</li>
+<li>Start from imitation of a simple strategy, then improve with RL.</li>
+<li>Keep one policy per regime and learn which to trust.</li>
+<li>Let an LLM agent describe the regime and an RL policy decide the position.</li>
+</ul>
+<p>Comments and collaboration are welcome: see the contact details on my <a href="../index.html">home page</a>.</p>
+        <p class="pager"><a href="1-mdp.html">1. Markov decision processes &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal</footer>
+</body>
+</html>

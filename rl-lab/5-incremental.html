@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Incremental Learning | RL Lab Ideas | Ranjan Mondal</title>
+    <meta name="description" content="Updating an agent one observation at a time, tracking a changing world, and not forgetting what it already knew.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Incremental Learning">
+    <meta property="og:description" content="Updating an agent one observation at a time, tracking a changing world, and not forgetting what it already knew.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/rl-lab/5-incremental.html">
+    <link rel="canonical" href="https://ranjanz.github.io/rl-lab/5-incremental.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../blog/post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../index.html">Ranjan Mondal</a><a href="index.html">RL Lab Ideas</a></nav>
+    <main>
+        <h1>Incremental Learning</h1>
+        <p class="date">RL Lab Ideas &middot; Dec 2026</p>
+        <p class="lead">Updating an agent one observation at a time, tracking a changing world, and not forgetting what it already knew.</p>
+<h2>1. The incremental mean</h2>
+<p>There is no need to store all data:</p>
+$$\mu_n = \mu_{n-1} + \frac1n\,(x_n - \mu_{n-1}).$$
+<p><b>Example.</b> Data $4, 8, 6$: $\mu_1 = 4$, $\mu_2 = 4 + \tfrac12(4) = 6$, $\mu_3 = 6 + \tfrac13(0) = 6$.</p>
+<p>Every learning rule in this series has the same shape:</p>
+$$\text{new} = \text{old} + \text{step size}\times(\text{target} - \text{old}).$$
+
+<h2>2. Constant step size</h2>
+<p>With fixed $\alpha$, unrolling the recursion gives</p>
+$$\mu_n = (1-\alpha)^n\mu_0 + \sum_{k=1}^{n}\alpha(1-\alpha)^{n-k}x_k.$$
+<p>Old data fade geometrically, with an effective memory of about $1/\alpha$ observations.</p>
+<p><b>Example.</b> $\alpha = 0.5$, $\mu_0 = 0$, data $4,8,6$ gives $2, 5, 5.5$.</p>
+
+<h2>3. Convergence or tracking?</h2>
+<p>The Robbins&ndash;Monro conditions for convergence are</p>
+$$\sum_n\alpha_n = \infty, \qquad \sum_n\alpha_n^2\lt\infty.$$
+<p>$\alpha_n = 1/n$ satisfies them; a constant $\alpha$ does not, so it keeps jittering. But that jitter buys the ability to follow change.</p>
+
+<h2>4. Experiment: the mean suddenly flips</h2>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+errors = {"sample mean (1/n)": [], "constant step 0.05": []}
+for run in range(200):
+    x = np.r_[rng.normal(1, 1, 500), rng.normal(-1, 1, 500)]   # mean flips at t = 500
+    mean = ema = 0.0
+    e1, e2 = [], []
+    for n, v in enumerate(x, 1):
+        true = 1 if n &lt;= 500 else -1
+        mean += (v - mean) / n
+        ema += 0.05 * (v - ema)
+        e1.append((mean - true) ** 2); e2.append((ema - true) ** 2)
+    errors["sample mean (1/n)"].append((np.mean(e1[100:500]), np.mean(e1[600:])))
+    errors["constant step 0.05"].append((np.mean(e2[100:500]), np.mean(e2[600:])))
+
+for name, e in errors.items():
+    before, after = np.mean(e, axis=0)
+    print(f"{name:20s} before change {before:.3f}   after change {after:.3f}")</code></pre>
+<table>
+<tr><th>Estimator</th><th>Squared error before the change</th><th>After the change</th></tr>
+<tr><td>Sample mean, $1/n$</td><td>0.004</td><td>1.667</td></tr>
+<tr><td>Constant $\alpha = 0.05$</td><td>0.025</td><td>0.026</td></tr>
+</table>
+<p>The sample mean is better in a fixed world and very poor in a changing one.</p>
+
+<h2>5. Detecting change</h2>
+<p>A CUSUM detector accumulates surprising errors $e_t$:</p>
+$$g_t = \max(0,\; g_{t-1} + |e_t| - \kappa), \qquad \text{alarm when } g_t\gt h.$$
+<p><b>Example.</b> With $\kappa = 1$, $h = 2$ and errors $0.5, 0.8, 2.5, 2.0$: $g = 0, 0, 1.5, 2.5$, so the alarm sounds at step 4. On alarm, raise $\alpha$ or reset.</p>
+
+<h2>6. Catastrophic forgetting</h2>
+<p>A network trained on new data alone can overwrite what it learned before. Three remedies:</p>
+<ul>
+<li><b>Replay:</b> mix stored old samples into new batches.</li>
+<li><b>Regularisation</b> (elastic weight consolidation): penalise moving important weights, using the Fisher information $F_i$:
+$$L(\theta) = L_{\text{new}}(\theta) + \frac\lambda2\sum_i F_i\,(\theta_i-\theta_i^{\text{old}})^2.$$</li>
+<li><b>Separate modules:</b> keep one policy or adapter per regime and select between them.</li>
+</ul>
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th>Approach</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Online updates</td><td>cheap, always current</td><td>can chase noise</td></tr>
+<tr><td>Periodic retraining</td><td>stable, easy to test before release</td><td>stale between releases</td></tr>
+<tr><td>Replay</td><td>simple and effective</td><td>old data may describe a world that is gone</td></tr>
+<tr><td>EWC</td><td>stores no data</td><td>approximate; weakens over many tasks</td></tr>
+<tr><td>Per-regime policies</td><td>no overwriting</td><td>must identify the regime</td></tr>
+</table>
+<p>The tension is <b>stability versus plasticity</b>: remember enough, but not so much that you cannot adapt.</p>
+        <p class="pager"><a href="4-imitation.html">&larr; 4. Imitation learning</a><a href="6-trading-agents.html">6. Agents for trading &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal</footer>
+</body>
+</html>

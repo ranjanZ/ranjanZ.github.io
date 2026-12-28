@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Learning from Experience | RL Lab Ideas | Ranjan Mondal</title>
+    <meta name="description" content="Monte Carlo, temporal difference, SARSA and Q-learning, and the difference between on-policy and off-policy learning.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Learning from Experience">
+    <meta property="og:description" content="Monte Carlo, temporal difference, SARSA and Q-learning, and the difference between on-policy and off-policy learning.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/rl-lab/2-model-free.html">
+    <link rel="canonical" href="https://ranjanz.github.io/rl-lab/2-model-free.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../blog/post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../index.html">Ranjan Mondal</a><a href="index.html">RL Lab Ideas</a></nav>
+    <main>
+        <h1>Learning from Experience</h1>
+        <p class="date">RL Lab Ideas &middot; Dec 2026</p>
+        <p class="lead">Monte Carlo, temporal difference, SARSA and Q-learning, and the difference between on-policy and off-policy learning.</p>
+<p>Model-free methods never need $P$ or $R$. They learn from samples $(s, a, r, s')$.</p>
+
+<h2>1. Exploration versus exploitation</h2>
+<p>With an <b>$\epsilon$-greedy</b> policy, take the best known action with probability $1-\epsilon$, and a random one with probability $\epsilon$. With 2 actions and $\epsilon = 0.2$, the best action gets probability $0.8 + 0.1 = 0.9$ and the other $0.1$.</p>
+
+<h2>2. Monte Carlo</h2>
+<p>Wait until the episode ends, then move the estimate towards the observed return:</p>
+$$V(s) \leftarrow V(s) + \alpha\,[G_t - V(s)].$$
+<p><b>Example.</b> $V(s)=1$, observed $G = 2.62$, $\alpha=0.1$: new $V(s) = 1 + 0.1(1.62) = 1.162$.</p>
+
+<h2>3. Temporal difference, TD(0)</h2>
+<p>Do not wait. Use the next state's estimate as a stand-in for the rest of the return:</p>
+$$\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t), \qquad V(s_t) \leftarrow V(s_t) + \alpha\,\delta_t.$$
+<p><b>Example.</b> $V(s) = 0.5$, $V(s') = 1$, $r = 0$, $\gamma = 0.9$, $\alpha = 0.1$. Then $\delta = 0.4$ and $V(s) = 0.54$.</p>
+<table>
+<tr><th></th><th>Monte Carlo</th><th>TD</th></tr>
+<tr><td>Update time</td><td>end of episode</td><td>every step</td></tr>
+<tr><td>Bias</td><td>none</td><td>yes, while estimates are wrong</td></tr>
+<tr><td>Variance</td><td>high</td><td>low</td></tr>
+<tr><td>Never-ending tasks</td><td>no</td><td>yes</td></tr>
+</table>
+
+<h2>4. On-policy and off-policy</h2>
+<ul>
+<li>The <b>behaviour policy</b> $b$ collects the data.</li>
+<li>The <b>target policy</b> $\pi$ is the one being evaluated or improved.</li>
+<li><b>On-policy:</b> $b = \pi$. You learn about what you actually do, exploration included.</li>
+<li><b>Off-policy:</b> $b \ne \pi$. You can learn from old logs, other agents or demonstrations.</li>
+</ul>
+
+<h3>SARSA (on-policy)</h3>
+$$Q(s,a) \leftarrow Q(s,a) + \alpha\,[r + \gamma\,Q(s', a') - Q(s,a)], \quad a' \text{ is the action actually taken next.}$$
+<h3>Q-learning (off-policy)</h3>
+$$Q(s,a) \leftarrow Q(s,a) + \alpha\,[r + \gamma \max_{a'} Q(s', a') - Q(s,a)].$$
+<h3>Expected SARSA</h3>
+<p>Replace $Q(s',a')$ by $\sum_{a'}\pi(a'\mid s')Q(s',a')$, which removes the noise from sampling $a'$.</p>
+
+<h3>One transition, three updates</h3>
+<p>Let $Q(s,a) = 2$, $r = 1$, $\gamma = 0.9$, $\alpha = 0.5$, $Q(s',\cdot) = [3, 5]$, $\epsilon = 0.2$, and suppose exploration picks the first action next.</p>
+<table>
+<tr><th>Method</th><th>Target</th><th>New $Q(s,a)$</th></tr>
+<tr><td>SARSA</td><td>$1 + 0.9(3) = 3.7$</td><td>$2.85$</td></tr>
+<tr><td>Q-learning</td><td>$1 + 0.9(5) = 5.5$</td><td>$3.75$</td></tr>
+<tr><td>Expected SARSA</td><td>$1 + 0.9(0.1\cdot3 + 0.9\cdot5) = 5.32$</td><td>$3.66$</td></tr>
+</table>
+
+<h2>5. Importance sampling</h2>
+<p>To estimate a value under $\pi$ from data collected by $b$, reweight each sample:</p>
+$$\mathbb E_{a\sim\pi}[r(a)] = \mathbb E_{a\sim b}\Big[\frac{\pi(a)}{b(a)}\,r(a)\Big].$$
+<p><b>Example.</b> Rewards are 2 for $a_1$ and 0 for $a_2$. The behaviour policy is 50/50 and the target always picks $a_1$. The weights are 2 for $a_1$ and 0 for $a_2$, so the estimate is $0.5(2\cdot2) + 0.5(0) = 2$, the correct value. Over a whole trajectory the weights multiply, $\prod_t \pi(a_t\mid s_t)/b(a_t\mid s_t)$, and the variance can explode.</p>
+
+<h2>6. Experiment: walking beside a cliff</h2>
+<p>A 4&times;12 grid. Each step costs $-1$; stepping into the cliff along the bottom edge costs $-100$ and sends the agent back to the start.</p>
+<pre><code>import numpy as np
+
+H, W, START, GOAL = 4, 12, (3, 0), (3, 11)
+MOVES = [(-1, 0), (1, 0), (0, -1), (0, 1)]          # up, down, left, right
+
+def step(s, a):
+    r = min(max(s[0] + MOVES[a][0], 0), H - 1)
+    c = min(max(s[1] + MOVES[a][1], 0), W - 1)
+    if r == 3 and 0 &lt; c &lt; 11:                       # fell off the cliff
+        return START, -100, False
+    return (r, c), -1, (r, c) == GOAL
+
+def train(method, seed, episodes=500, alpha=0.5, eps=0.1):
+    rng = np.random.default_rng(seed)
+    Q = np.zeros((H, W, 4))
+    def act(s):
+        if rng.random() &lt; eps:
+            return int(rng.integers(4))
+        return int(rng.choice(np.flatnonzero(Q[s] == Q[s].max())))
+    returns = []
+    for _ in range(episodes):
+        s, a, done, G = START, act(START), False, 0
+        while not done:
+            s2, r, done = step(s, a)
+            a2 = act(s2)
+            next_q = Q[s2][a2] if method == "sarsa" else Q[s2].max()
+            Q[s][a] += alpha * (r + (0 if done else next_q) - Q[s][a])
+            s, a, G = s2, a2, G + r
+        returns.append(G)
+    return np.mean(returns[-100:])
+
+for method in ["sarsa", "q-learning"]:
+    print(method, round(float(np.mean([train(method, k) for k in range(20)])), 1))</code></pre>
+<p>Average return over the last 100 training episodes, 20 seeds:</p>
+<table>
+<tr><th>Method</th><th>Return</th><th>Why</th></tr>
+<tr><td>SARSA</td><td>$-26.1$</td><td>knows it sometimes explores, so it walks a safer path away from the edge</td></tr>
+<tr><td>Q-learning</td><td>$-53.3$</td><td>learns the shortest path along the edge, and exploration makes it fall</td></tr>
+</table>
+<p>Q-learning's greedy policy is shorter, but it does worse <i>while still exploring</i>. When mistakes are costly and learning happens live, as in trading with real money, this difference matters.</p>
+
+<h2>7. From tables to networks: DQN</h2>
+<p>For large state spaces, fit $Q_\theta$ by minimising</p>
+$$\mathbb E_{(s,a,r,s')\sim\mathcal D}\Big[\big(r + \gamma\max_{a'}Q_{\theta^-}(s',a') - Q_\theta(s,a)\big)^2\Big].$$
+<p>A <b>replay buffer</b> $\mathcal D$ breaks correlation between samples and a slowly updated <b>target network</b> $\theta^-$ steadies the target. Combining bootstrapping, off-policy data and function approximation (the "deadly triad") can diverge.</p>
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th>Approach</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>On-policy</td><td>stable, accounts for its own exploration</td><td>discards old data, needs many samples</td></tr>
+<tr><td>Off-policy</td><td>reuses data, learns from others</td><td>less stable, needs coverage of the actions it evaluates</td></tr>
+</table>
+        <p class="pager"><a href="1-mdp.html">&larr; 1. Markov decision processes</a><a href="3-policy-gradient.html">3. Policy gradients &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal</footer>
+</body>
+</html>
