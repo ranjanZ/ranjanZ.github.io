@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RL basics | RL basics | Ranjan Mondal</title>
-    <meta name="description" content="Reinforcement learning from first principles, in six lessons with maths and examples.">
+    <meta name="description" content="Reinforcement learning from first principles in four lessons, with proofs and runnable trading examples.">
     <meta name="author" content="Ranjan Mondal">
     <meta property="og:title" content="RL basics">
-    <meta property="og:description" content="Reinforcement learning from first principles, in six lessons with maths and examples.">
+    <meta property="og:description" content="Reinforcement learning from first principles in four lessons, with proofs and runnable trading examples.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://ranjanz.github.io/blog/rl-basics/">
     <link rel="canonical" href="https://ranjanz.github.io/blog/rl-basics/">
@@ -23,37 +23,48 @@
     <main>
         <h1>RL basics</h1>
         <p class="date">Blog &middot; Dec 2026</p>
-        <p class="lead">Reinforcement learning from first principles, in six lessons with maths and examples.</p>
-<h2>What is an agent?</h2>
-<p>An agent observes, chooses an action, and receives the consequences. It repeats this to reach a goal.</p>
-<pre><code>            action a_t
-   Agent  --------------&gt;  Environment
-     ^                          |
-     |   state s_t+1, reward r  |
-     +--------------------------+</code></pre>
-<table>
-<tr><th>Kind of agent</th><th>How it chooses</th><th>Example</th></tr>
-<tr><td>Rule-based</td><td>rules written by hand</td><td>buy when a short average crosses a long one</td></tr>
-<tr><td>Supervised</td><td>copies labelled decisions</td><td>imitation of an expert trader</td></tr>
-<tr><td>Reinforcement learning</td><td>maximises long-run reward</td><td>a position-sizing policy</td></tr>
-<tr><td>LLM agent</td><td>a language model plans and calls tools</td><td>read news, query data, propose an action</td></tr>
-</table>
-
+        <p class="lead">Reinforcement learning from first principles in four lessons, with proofs and runnable trading examples.</p>
+<p>One story runs through all the lessons: <b>teach an agent to trade</b>. At each step it looks at the market and chooses to <b>buy</b>, <b>sell</b> or <b>pause</b>.</p>
+<pre><code>                 buy / sell / pause  (action)
+      AGENT  ------------------------------&gt;  MARKET
+        ^                                       |
+        |   what it sees (state)                |
+        |   profit or loss (reward)             |
+        +---------------------------------------+</code></pre>
 <h2>Lessons</h2>
-<ol><li><a href="1-mdp.html">Markov decision processes</a></li><li><a href="2-model-free.html">Learning from experience</a></li><li><a href="3-policy-gradient.html">Policy gradients</a></li><li><a href="4-imitation.html">Imitation learning</a></li><li><a href="5-incremental.html">Incremental learning</a></li><li><a href="6-trading-agents.html">Agents for trading</a></li></ol>
-
-<h2>Notation used throughout</h2>
 <table>
-<tr><th>Symbol</th><th>Meaning</th></tr>
-<tr><td>$s, a, r$</td><td>state, action, reward</td></tr>
-<tr><td>$\pi(a\mid s)$</td><td>policy: probability of action $a$ in state $s$</td></tr>
-<tr><td>$\gamma$</td><td>discount factor, $0 \le \gamma \lt 1$</td></tr>
-<tr><td>$V(s),\; Q(s,a)$</td><td>expected discounted return from a state, or a state and action</td></tr>
-<tr><td>$\alpha$</td><td>learning rate (step size)</td></tr>
-<tr><td>$\epsilon$</td><td>probability of exploring</td></tr>
+<tr><th>#</th><th>Lesson</th><th>What you learn</th></tr>
+<tr><td>1</td><td><a href="1-imitation.html">Imitation learning</a></td><td>copy an expert trader; no rewards needed</td></tr>
+<tr><td>2</td><td><a href="2-mdp.html">Markov decision processes</a></td><td>states, rewards, Bellman equations, and what to put in the state</td></tr>
+<tr><td>3</td><td><a href="3-model-free.html">Learning from experience</a></td><td>Monte Carlo, TD, SARSA, Q-learning; on-policy and off-policy</td></tr>
+<tr><td>4</td><td><a href="4-policy-gradient.html">Policy gradients</a></td><td>learn the buy / sell / pause probabilities directly</td></tr>
 </table>
-        <p class="pager"><a href="1-mdp.html">1. Markov decision processes &rarr;</a></p>
+<p>Imitation comes first because it is ordinary supervised learning: it needs states and actions, but no rewards and no model of the market.</p>
+
+<h2>Notation</h2>
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>In trading</th></tr>
+<tr><td>$s$</td><td>state</td><td>recent moves and what you hold</td></tr>
+<tr><td>$a$</td><td>action</td><td>buy, sell, pause</td></tr>
+<tr><td>$r$</td><td>reward</td><td>profit or loss after costs</td></tr>
+<tr><td>$\pi(a\mid s)$</td><td>policy</td><td>the trading rule</td></tr>
+<tr><td>$\gamma$</td><td>discount, $0\le\gamma\lt1$</td><td>how much later profit counts</td></tr>
+<tr><td>$V(s),\,Q(s,a)$</td><td>expected discounted future reward</td><td>how good a situation, or a trade, is</td></tr>
+</table>
+        <p class="pager"><a href="1-imitation.html">Imitation learning &rarr;</a></p>
     </main>
-    <footer>&copy; 2026 Ranjan Mondal</footer>
+    <footer>&copy; 2026 Ranjan Mondal. Examples use synthetic data and are not investment advice.</footer>
+    <script>
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+        b.onclick = function () {
+            navigator.clipboard.writeText(pre.querySelector('code').textContent).then(function () {
+                b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+            });
+        };
+        pre.appendChild(b);
+    });
+    </script>
 </body>
 </html>

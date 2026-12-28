@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Learning from Experience | RL basics | Ranjan Mondal</title>
+    <meta name="description" content="Monte Carlo, TD, SARSA and Q-learning; on-policy and off-policy learning, with proofs and a Q-learning trader.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Learning from Experience">
+    <meta property="og:description" content="Monte Carlo, TD, SARSA and Q-learning; on-policy and off-policy learning, with proofs and a Q-learning trader.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/blog/rl-basics/3-model-free.html">
+    <link rel="canonical" href="https://ranjanz.github.io/blog/rl-basics/3-model-free.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../../index.html">Ranjan Mondal</a><a href="../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Learning from Experience</h1>
+        <p class="date"><a href="index.html">RL basics</a> &middot; Lesson 3 &middot; Dec 2026</p>
+        <p class="lead">Monte Carlo, TD, SARSA and Q-learning; on-policy and off-policy learning, with proofs and a Q-learning trader.</p>
+<p>Nobody tells us the market's probabilities. Model-free methods learn from samples $(s,a,r,s')$.</p>
+<table>
+<tr><th colspan="2">The trading agent in this lesson</th></tr>
+<tr><td><b>State</b></td><td>(last two moves, what you hold), for example (<code>UD</code>, 0)</td></tr>
+<tr><td><b>Action</b></td><td>buy, sell, pause</td></tr>
+<tr><td><b>Reward</b></td><td>holding &times; next move (&plusmn;1) &minus; 0.1 per trade</td></tr>
+<tr><td><b>Goal</b></td><td>largest discounted profit</td></tr>
+</table>
+
+<h2>1. Exploring</h2>
+<p>With <b>$\epsilon$-greedy</b>, take the best known action with probability $1-\epsilon$ and a random one with probability $\epsilon$. With 3 actions and $\epsilon=0.3$: best action 0.8, each other 0.1.</p>
+<h3>Theorem: $\epsilon$-greedy improvement</h3>
+<p>If $\pi$ is $\epsilon$-greedy and $\pi'$ is $\epsilon$-greedy with respect to $Q^\pi$, then $V^{\pi'}\ge V^\pi$.</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>With $n$ actions, $\sum_a\pi'(a\mid s)Q^\pi(s,a) = \frac\epsilon n\sum_aQ^\pi+(1-\epsilon)\max_aQ^\pi$. The weights $w_a = \frac{\pi(a\mid s)-\epsilon/n}{1-\epsilon}$ are non-negative and add to 1, so $\max_aQ^\pi\ge\sum_aw_aQ^\pi$. Substituting, the right side is at least $\sum_a\pi(a\mid s)Q^\pi = V^\pi(s)$. So $\mathcal T_{\pi'}V^\pi\ge V^\pi$, and applying $\mathcal T_{\pi'}$ repeatedly gives $V^{\pi'}\ge V^\pi$.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>2. Monte Carlo and temporal difference</h2>
+$$\text{MC: } V(s)\leftarrow V(s)+\alpha[G_t-V(s)]\qquad\text{TD: } V(s)\leftarrow V(s)+\alpha[\underbrace{r+\gamma V(s')-V(s)}_{\delta}]$$
+<p><b>Example.</b> $V(s)=0.5$, $V(s')=1$, $r=0$, $\gamma=0.9$, $\alpha=0.1$: $\delta = 0.4$, new $V(s)=0.54$.</p>
+<div class="proof"><p><b>Proof that TD aims at the right value.</b></p>
+<p>Given $s$, $\mathbb E[\delta] = \mathbb E[r+\gamma V(s')\mid s]-V(s) = (\mathcal T_\pi V)(s)-V(s)$. The average update is zero for all $s$ only when $\mathcal T_\pi V = V$, whose unique solution is $V^\pi$.</p>
+<p class="qed">&#8718;</p></div>
+<table>
+<tr><th></th><th>Monte Carlo</th><th>TD</th></tr>
+<tr><td>Updates</td><td>after the episode</td><td>every step</td></tr>
+<tr><td>Bias</td><td>none, since $\mathbb E[G_t\mid s] = V^\pi(s)$ by definition</td><td>yes, while $V(s')$ is wrong</td></tr>
+<tr><td>Variance</td><td>high</td><td>low</td></tr>
+</table>
+
+<h2>3. On-policy and off-policy</h2>
+<p>The <b>behaviour</b> policy $b$ collects data; the <b>target</b> policy $\pi$ is being learned. <b>On-policy:</b> $b=\pi$ (learn from your own trading). <b>Off-policy:</b> $b\ne\pi$ (learn from another trader's log).</p>
+$$\text{SARSA (on):}\;\; Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma Q(s',a')-Q(s,a)]$$
+$$\text{Q-learning (off):}\;\; Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'}Q(s',a')-Q(s,a)]$$
+<h3>One trade, two updates</h3>
+<p>$Q(s,\text{buy})=2$, $r=1$, $\gamma=0.9$, $\alpha=0.5$. In $s'$: $Q(\text{pause})=3$, $Q(\text{sell})=5$, and exploration picks pause.</p>
+<ul>
+<li>SARSA: target $1+0.9\cdot3 = 3.7$, new $Q = 2.85$.</li>
+<li>Q-learning: target $1+0.9\cdot5 = 5.5$, new $Q = 3.75$.</li>
+</ul>
+<h3>Expected SARSA has less noise</h3>
+<p>It uses $\sum_{a'}\pi(a'\mid s')Q(s',a')$ instead of a sampled $a'$.</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>Let $Y = r+\gamma Q(s',a')$ be the SARSA target and $\bar Y = \mathbb E[Y\mid r,s']$ the Expected SARSA target. Both have the same mean. By the law of total variance, $\mathrm{Var}(Y) = \mathrm{Var}(\bar Y)+\mathbb E[\mathrm{Var}(Y\mid r,s')]\ge\mathrm{Var}(\bar Y)$.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>4. Importance sampling</h2>
+<p>To judge a policy $\pi$ from data collected by $b$, reweight each path by $\rho = \prod_t\pi(a_t\mid s_t)/b(a_t\mid s_t)$. Then $\mathbb E_b[\rho G] = \mathbb E_\pi[G]$, provided $b(a\mid s)\gt0$ wherever $\pi(a\mid s)\gt0$.</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>A path has probability $p_\pi(\tau) = p(s_0)\prod_t\pi(a_t\mid s_t)P(s_{t+1}\mid s_t,a_t)$. In $p_\pi/p_b$ the unknown market terms $P$ cancel, leaving $\rho$. So $\mathbb E_b[\rho G] = \sum_\tau p_b\frac{p_\pi}{p_b}G = \mathbb E_\pi[G]$.</p>
+<p class="qed">&#8718;</p></div>
+<p><b>Example.</b> The log was made by choosing buy or pause 50/50. Buy earns 2, pause 0. To judge "always buy", weight buys by 2 and pauses by 0: $0.5(2\cdot2)+0.5(0) = 2$. Over long paths the weights multiply and the variance grows quickly.</p>
+
+<h2>5. Does Q-learning converge?</h2>
+<p><b>Theorem</b> (Watkins and Dayan, 1992). In a finite MDP with bounded rewards, if every $(s,a)$ is updated infinitely often and $\sum\alpha_t=\infty$, $\sum\alpha_t^2\lt\infty$ for each pair, then $Q\to Q^*$ with probability 1.</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>Define $(\mathcal HQ)(s,a) = R(s,a)+\gamma\,\mathbb E_{s'}\max_{a'}Q(s',a')$. By the same max inequality as in lesson 2, $\|\mathcal HQ_1-\mathcal HQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$, so $Q^*$ is its unique fixed point.</p>
+<p>With $\Delta_t = Q_t-Q^*$, the update reads $\Delta_{t+1} = (1-\alpha_t)\Delta_t+\alpha_t F_t$, where $F_t = r+\gamma\max_{a'}Q_t(s',a')-Q^*(s,a)$. Then $\|\mathbb E[F_t]\|_\infty = \|\mathcal HQ_t-\mathcal HQ^*\|_\infty\le\gamma\|\Delta_t\|_\infty$, and $\mathrm{Var}(F_t)\le C(1+\|\Delta_t\|_\infty^2)$.</p>
+<p>These are exactly the conditions of the stochastic approximation theorem (<a href="https://doi.org/10.1162/neco.1994.6.6.1185">Jaakkola, Jordan and Singh, 1994</a>), which gives $\Delta_t\to0$. We use that theorem without proving it here.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>6. Example: a Q-learning trader</h2>
+<p>The market follows a hidden rule on the last two moves. The agent only sees results.</p>
+<p>Copy this into <code>qtrade.py</code> and run <code>python3 qtrade.py</code> (plain Python 3, nothing to install).</p>
+<pre class="code"><code>import random
+P_UP = {"UU": 0.25, "DU": 0.75, "UD": 0.75, "DD": 0.25}   # hidden market rule
+ACTIONS, COST, GAMMA = ["buy", "sell", "pause"], 0.1, 0.5
+
+def step(hist, pos, a, rng):
+    new = 1 if a == "buy" else 0 if a == "sell" else pos
+    move = "U" if rng.random() &lt; P_UP[hist] else "D"
+    reward = new * (1 if move == "U" else -1) - COST * abs(new - pos)
+    return hist[1] + move, new, reward
+
+rng = random.Random(0)
+Q = {(h, p): dict.fromkeys(ACTIONS, 0.0) for h in P_UP for p in (0, 1)}
+hist, pos = "UD", 0
+for t in range(200000):
+    s = (hist, pos)
+    a = rng.choice(ACTIONS) if rng.random() &lt; 0.1 else max(ACTIONS, key=Q[s].get)
+    hist, pos, r = step(hist, pos, a, rng)
+    alpha = max(0.002, 100 / (1000 + t))
+    Q[s][a] += alpha * (r + GAMMA * max(Q[(hist, pos)].values()) - Q[s][a])
+
+print("state (last moves, holding) -&gt; action")
+for s in Q:
+    print(f"  {s[0]}, {s[1]}  -&gt;  {max(ACTIONS, key=Q[s].get)}")
+
+test = random.Random(5)                       # new data, no more learning
+hist, pos, total, hold = "UD", 0, 0.0, 0.0
+print("\nprofit after each 100 days (agent A, buy-and-hold H)")
+for t in range(1, 1001):
+    a = max(ACTIONS, key=Q[(hist, pos)].get)
+    new = 1 if a == "buy" else 0 if a == "sell" else pos
+    move = "U" if test.random() &lt; P_UP[hist] else "D"
+    total += new * (1 if move == "U" else -1) - COST * abs(new - pos)
+    hold += 1 if move == "U" else -1
+    hist, pos = hist[1] + move, new
+    if t % 100 == 0:
+        print(f"day {t:4d}  A {total:6.1f} {'#' * max(0, round(total / 8))}")
+        print(f"          H {hold:6.1f} {'#' * max(0, round(hold / 8))}")</code></pre>
+<p><b>Output:</b></p>
+<pre><code>state (last moves, holding) -&gt; action
+  UU, 0  -&gt;  sell
+  UU, 1  -&gt;  sell
+  DU, 0  -&gt;  buy
+  DU, 1  -&gt;  buy
+  UD, 0  -&gt;  buy
+  UD, 1  -&gt;  buy
+  DD, 0  -&gt;  pause
+  DD, 1  -&gt;  sell
+
+profit after each 100 days (agent A, buy-and-hold H)
+day  100  A   13.1 ##
+          H    0.0 
+day  200  A   22.3 ###
+          H  -30.0 
+day  300  A   45.1 ######
+          H  -34.0 
+day  400  A   72.1 #########
+          H  -26.0 
+day  500  A   99.7 ############
+          H   -4.0 
+day  600  A  130.4 ################
+          H   16.0 ##
+day  700  A  146.5 ##################
+          H   14.0 ##
+day  800  A  166.1 #####################
+          H   10.0 #
+day  900  A  186.5 #######################
+          H   16.0 ##
+day 1000  A  224.7 ############################
+          H   40.0 #####</code></pre>
+<p>After two equal moves it gets out (or stays out); after two different moves it holds. That is the hidden rule, learned from rewards alone. The signal here is far stronger than in any real market.</p>
+
+<h2>7. Seeing on-policy against off-policy</h2>
+<p>Think of the cliff as a <b>ruinous loss</b>: the shortest path to profit (G) runs right beside it, and the agent sometimes makes a random move.</p>
+<p>Copy this into <code>cliff.py</code> and run <code>python3 cliff.py</code> (plain Python 3, nothing to install).</p>
+<pre class="code"><code>import random
+H, W, START, GOAL = 4, 12, (3, 0), (3, 11)
+MOVES = [(-1, 0), (1, 0), (0, -1), (0, 1)]            # up, down, left, right
+
+def step(s, a):
+    r = min(max(s[0] + MOVES[a][0], 0), H - 1)
+    c = min(max(s[1] + MOVES[a][1], 0), W - 1)
+    if r == 3 and 0 &lt; c &lt; 11:                         # fell off the cliff
+        return START, -100, False
+    return (r, c), -1, (r, c) == GOAL
+
+def train(method, seed, episodes=500, alpha=0.5, eps=0.1):
+    rng = random.Random(seed)
+    Q = {(r, c): [0.0] * 4 for r in range(H) for c in range(W)}
+    def act(s):
+        if rng.random() &lt; eps:
+            return rng.randrange(4)
+        best = max(Q[s])
+        return rng.choice([a for a in range(4) if Q[s][a] == best])
+    returns = []
+    for _ in range(episodes):
+        s, a, done, G = START, act(START), False, 0
+        while not done:
+            s2, r, done = step(s, a)
+            a2 = act(s2)
+            nxt = Q[s2][a2] if method == "SARSA" else max(Q[s2])
+            Q[s][a] += alpha * (r + (0 if done else nxt) - Q[s][a])
+            s, a, G = s2, a2, G + r
+        returns.append(G)
+    return Q, sum(returns[-100:]) / 100
+
+def draw(Q):
+    grid = [["."] * W for _ in range(H)]
+    grid[3][1:11] = ["C"] * 10
+    s = START
+    for _ in range(40):
+        if s == GOAL:
+            break
+        grid[s[0]][s[1]] = "*"
+        s = step(s, Q[s].index(max(Q[s])))[0]
+    grid[3][0], grid[3][11] = "S", "G"
+    return "\n".join(" ".join(row) for row in grid)
+
+for method in ("SARSA", "Q-learning"):
+    runs = [train(method, k) for k in range(20)]
+    print(f"{method}: average return {sum(r for _, r in runs) / 20:.1f}")
+    print(draw(runs[0][0]), "\n")</code></pre>
+<p><b>Output:</b></p>
+<pre><code>SARSA: average return -27.7
+* * * * * * . . . . . .
+* . . . . * . . . . . .
+* . . . . . . . . . . .
+S C C C C C C C C C C G 
+
+Q-learning: average return -51.5
+. . . . . . . . . . . .
+. . . . . . . . . . . .
+* * * * * * * * * * * *
+S C C C C C C C C C C G</code></pre>
+<p>SARSA learns from what it really does, mistakes included, so it keeps a safe distance. Q-learning learns the best path as if it never explored, walks along the edge, and loses more while learning. With real money, that difference matters.</p>
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th>Method</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>On-policy (SARSA)</td><td>stable; accounts for its own exploration</td><td>cannot reuse old logs directly</td></tr>
+<tr><td>Off-policy (Q-learning)</td><td>learns from any log</td><td>can diverge with neural networks; optimistic near risks</td></tr>
+</table>
+        <p class="pager"><a href="2-mdp.html">&larr; Markov decision processes</a><a href="4-policy-gradient.html">Policy gradients &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal. Examples use synthetic data and are not investment advice.</footer>
+    <script>
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+        b.onclick = function () {
+            navigator.clipboard.writeText(pre.querySelector('code').textContent).then(function () {
+                b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+            });
+        };
+        pre.appendChild(b);
+    });
+    </script>
+</body>
+</html>

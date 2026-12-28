@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Policy Gradients | RL basics | Ranjan Mondal</title>
+    <meta name="description" content="Learn the buy, sell and pause probabilities directly: REINFORCE, baselines, actor-critic and PPO, with proofs.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Policy Gradients">
+    <meta property="og:description" content="Learn the buy, sell and pause probabilities directly: REINFORCE, baselines, actor-critic and PPO, with proofs.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/blog/rl-basics/4-policy-gradient.html">
+    <link rel="canonical" href="https://ranjanz.github.io/blog/rl-basics/4-policy-gradient.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../../index.html">Ranjan Mondal</a><a href="../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Policy Gradients</h1>
+        <p class="date"><a href="index.html">RL basics</a> &middot; Lesson 4 &middot; Dec 2026</p>
+        <p class="lead">Learn the buy, sell and pause probabilities directly: REINFORCE, baselines, actor-critic and PPO, with proofs.</p>
+<p>Instead of learning $Q$ and taking the best, give the policy parameters $\theta$ and increase $J(\theta) = \mathbb E_{\tau\sim\pi_\theta}[G(\tau)]$.</p>
+<table>
+<tr><th colspan="2">The trading agent in this lesson</th></tr>
+<tr><td><b>State</b></td><td>after an up day / after a down day</td></tr>
+<tr><td><b>Action</b></td><td>buy (long, +1), sell (short, &minus;1), pause (no position)</td></tr>
+<tr><td><b>Reward</b></td><td>position &times; next move (&plusmn;1) &minus; 0.1 if not paused</td></tr>
+<tr><td><b>Goal</b></td><td>largest expected reward</td></tr>
+</table>
+
+<h2>1. The softmax policy</h2>
+$$\pi_\theta(a\mid s) = \frac{e^{\theta_{s,a}}}{\sum_be^{\theta_{s,b}}},\qquad\frac{\partial\log\pi(a\mid s)}{\partial\theta_{s,b}} = \mathbf 1[a=b]-\pi(b\mid s).$$
+<div class="proof"><p><b>Proof.</b></p>
+<p>$\log\pi(a\mid s) = \theta_{s,a}-\log\sum_ce^{\theta_{s,c}}$. The first term has derivative $\mathbf 1[a=b]$, the second $e^{\theta_{s,b}}/\sum_ce^{\theta_{s,c}} = \pi(b\mid s)$.</p>
+<p class="qed">&#8718;</p></div>
+<p><b>By hand.</b> All three start at 1/3. The agent buys, earns 1, and $\alpha=0.3$. The change is $0.3\cdot(2/3,-1/3,-1/3) = (0.2,-0.1,-0.1)$, so buy rises to about $0.40$.</p>
+
+<h2>2. The policy gradient theorem</h2>
+$$\nabla J = \mathbb E\Big[\sum_t\nabla\log\pi_\theta(a_t\mid s_t)\,G_t\Big].$$
+<p>(Here $G_t$ is the reward from step $t$ on. With discounting, the exact formula also weights step $t$ by $\gamma^t$.)</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>$J = \sum_\tau p_\theta(\tau)G(\tau)$ and $\nabla p_\theta = p_\theta\nabla\log p_\theta$, so $\nabla J = \mathbb E[\nabla\log p_\theta(\tau)G(\tau)]$. Since $p_\theta(\tau) = p(s_0)\prod_t\pi_\theta(a_t\mid s_t)P(s_{t+1}\mid s_t,a_t)$, only the policy depends on $\theta$: the market's $P$ drops out, giving $\nabla\log p_\theta = \sum_t\nabla\log\pi_\theta(a_t\mid s_t)$.</p>
+<p>A reward $r_k$ earned <i>before</i> step $t$ is already fixed when $a_t$ is chosen, so $\mathbb E[\nabla\log\pi(a_t\mid s_t)\,r_k] = \mathbb E\big[r_k\,\mathbb E[\nabla\log\pi(a_t\mid s_t)\mid\text{past}]\big] = 0$, because $\sum_a\pi\nabla\log\pi = \nabla\sum_a\pi = \nabla 1 = 0$. Only rewards from step $t$ on remain.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>3. Baselines</h2>
+<p>Replace $G_t$ by $G_t-b(s_t)$. "Was this better than usual?" learns faster than "was this positive?".</p>
+<div class="proof"><p><b>Proof that a baseline adds no bias.</b></p>
+<p>$\mathbb E_{a\sim\pi}[\nabla\log\pi(a\mid s)\,b(s)] = b(s)\sum_a\nabla\pi(a\mid s) = b(s)\nabla 1 = 0$.</p>
+<p class="qed">&#8718;</p></div><div class="proof"><p><b>The best baseline, for one parameter.</b></p>
+<p>Let $g = \partial\log\pi/\partial\theta$. The mean of $g(G-b)$ does not depend on $b$, so minimise $\mathbb E[g^2(G-b)^2]$. Setting the derivative $-2\mathbb E[g^2(G-b)]$ to zero gives $b^* = \mathbb E[g^2G]/\mathbb E[g^2]$, a weighted average return. In practice $V(s)$ is used.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>4. Run it: REINFORCE learns to trade</h2>
+<p>Here an up day is followed by another up day 70% of the time, and a down day by another down day 70% of the time. Watch the probabilities move.</p>
+<p>Copy this into <code>pg.py</code> and run <code>python3 pg.py</code> (plain Python 3, nothing to install).</p>
+<pre class="code"><code>import math, random
+rng = random.Random(0)
+ACTIONS = ["buy", "sell", "pause"]
+P_UP = {"after up": 0.7, "after down": 0.3}
+theta = {s: [0.0, 0.0, 0.0] for s in P_UP}
+baseline = dict.fromkeys(P_UP, 0.0)
+
+def policy(s):
+    e = [math.exp(x) for x in theta[s]]
+    return [x / sum(e) for x in e]
+
+s = "after up"
+for t in range(1, 20001):
+    p = policy(s)
+    a = rng.choices(range(3), weights=p)[0]
+    up = rng.random() &lt; P_UP[s]
+    position = [1, -1, 0][a]                     # long, short, out
+    reward = position * (1 if up else -1) - 0.1 * abs(position)
+    advantage = reward - baseline[s]
+    baseline[s] += 0.05 * advantage
+    for b in range(3):                           # REINFORCE update
+        theta[s][b] += 0.02 * advantage * ((a == b) - p[b])
+    s = "after up" if up else "after down"
+    if t in (1, 200, 1000, 5000, 20000):
+        print(f"step {t}")
+        for state in P_UP:
+            bars = "  ".join(f"{n} {q:.2f} {'#' * round(10 * q):10s}" for n, q in zip(ACTIONS, policy(state)))
+            print(f"  {state:10s} {bars}")</code></pre>
+<p><b>Output:</b></p>
+<pre><code>step 1
+  after up   buy 0.33 ###         sell 0.33 ###         pause 0.33 ###       
+  after down buy 0.33 ###         sell 0.33 ###         pause 0.33 ###       
+step 200
+  after up   buy 0.41 ####        sell 0.21 ##          pause 0.38 ####      
+  after down buy 0.27 ###         sell 0.37 ####        pause 0.36 ####      
+step 1000
+  after up   buy 0.65 ######      sell 0.08 #           pause 0.27 ###       
+  after down buy 0.09 #           sell 0.71 #######     pause 0.20 ##        
+step 5000
+  after up   buy 0.94 #########   sell 0.01             pause 0.04           
+  after down buy 0.01             sell 0.96 ##########  pause 0.03           
+step 20000
+  after up   buy 0.99 ##########  sell 0.00             pause 0.01           
+  after down buy 0.00             sell 0.99 ##########  pause 0.01</code></pre>
+
+<h2>5. Actor-critic</h2>
+<p>The <b>actor</b> is $\pi_\theta$; the <b>critic</b> $V_w$ learns by TD. The TD error $\delta_t = r_t+\gamma V(s_{t+1})-V(s_t)$ tells the actor whether the trade was better than expected.</p>
+<div class="proof"><p><b>Proof that the TD error estimates the advantage.</b></p>
+<p>With the true $V^\pi$: $\mathbb E[\delta_t\mid s,a] = \mathbb E[r_t+\gamma V^\pi(s_{t+1})\mid s,a]-V^\pi(s) = Q^\pi(s,a)-V^\pi(s) = A^\pi(s,a)$.</p>
+<p class="qed">&#8718;</p></div>
+<p><b>Generalised advantage estimation</b> mixes horizons: $\hat A_t = \sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}$. $\lambda=0$ is plain TD.</p>
+<div class="proof"><p><b>Proof that $\lambda=1$ is Monte Carlo with a baseline.</b></p>
+<p>$\sum_{l\ge0}\gamma^l\big(r_{t+l}+\gamma V(s_{t+l+1})-V(s_{t+l})\big)$. The value terms cancel in pairs, leaving $\sum_l\gamma^lr_{t+l}-V(s_t) = G_t-V(s_t)$ (assuming bounded $V$, or $V=0$ at the end of an episode).</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>6. PPO</h2>
+<p>One large update can ruin a good strategy. PPO limits the ratio $\rho = \pi_\theta/\pi_{\text{old}}$:</p>
+$$L = \mathbb E\big[\min\big(\rho A,\;\mathrm{clip}(\rho,1-\varepsilon,1+\varepsilon)A\big)\big].$$
+<p><b>Example,</b> $\varepsilon=0.2$, $\rho=1.5$. If $A=2$: $\min(3,2.4)=2.4$, so moving further earns nothing. If $A=-2$: $\min(-3,-2.4)=-3$, so the mistake is still corrected. The clipping is a practical safeguard, not a proof of improvement.</p>
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th></th><th>Value-based (lesson 3)</th><th>Policy gradient</th></tr>
+<tr><td>Actions</td><td>a few discrete ones</td><td>discrete or continuous, such as trade size</td></tr>
+<tr><td>Random strategies</td><td>only through exploring</td><td>natural</td></tr>
+<tr><td>Data</td><td>can reuse old logs</td><td>needs fresh data</td></tr>
+<tr><td>Stability</td><td>can diverge</td><td>smoother, may stop at a local optimum</td></tr>
+</table>
+        <p class="pager"><a href="3-model-free.html">&larr; Learning from experience</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal. Examples use synthetic data and are not investment advice.</footer>
+    <script>
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+        b.onclick = function () {
+            navigator.clipboard.writeText(pre.querySelector('code').textContent).then(function () {
+                b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+            });
+        };
+        pre.appendChild(b);
+    });
+    </script>
+</body>
+</html>

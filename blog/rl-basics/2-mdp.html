@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Markov Decision Processes | RL basics | Ranjan Mondal</title>
+    <meta name="description" content="States, actions, rewards and Bellman equations for a trading agent, how to design the state, and the proofs.">
+    <meta name="author" content="Ranjan Mondal">
+    <meta property="og:title" content="Markov Decision Processes">
+    <meta property="og:description" content="States, actions, rewards and Bellman equations for a trading agent, how to design the state, and the proofs.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ranjanz.github.io/blog/rl-basics/2-mdp.html">
+    <link rel="canonical" href="https://ranjanz.github.io/blog/rl-basics/2-mdp.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../post.css">
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <nav class="nav"><a href="../../index.html">Ranjan Mondal</a><a href="../all_blogs.html">All blog posts</a></nav>
+    <main>
+        <h1>Markov Decision Processes</h1>
+        <p class="date"><a href="index.html">RL basics</a> &middot; Lesson 2 &middot; Dec 2026</p>
+        <p class="lead">States, actions, rewards and Bellman equations for a trading agent, how to design the state, and the proofs.</p>
+<h2>1. The five parts</h2>
+<p>A Markov decision process is $(\mathcal S,\mathcal A,P,R,\gamma)$: states, actions, transition probabilities $P(s'\mid s,a)$, expected reward $R(s,a)$ and discount $\gamma$.</p>
+<table>
+<tr><th colspan="2">The trading agent in this lesson</th></tr>
+<tr><td><b>State</b></td><td>(direction of yesterday's move, what you hold)</td></tr>
+<tr><td><b>Action</b></td><td>buy (hold 1 unit), sell (hold 0), pause (keep what you have)</td></tr>
+<tr><td><b>Reward</b></td><td>holding &times; next return &minus; 0.1% cost per trade</td></tr>
+<tr><td><b>Goal</b></td><td>largest discounted profit</td></tr>
+</table>
+<pre><code>  market:      0.8 stay            0.8 stay
+               +----+              +----+
+               |    v     0.2      |    v
+               +--  UP  --------&gt;  DOWN --+
+                       &lt;--------
+                          0.2
+  an up day returns +1%, a down day -1%</code></pre>
+
+<h2>2. The Markov property and state design</h2>
+<p>A state is <b>Markov</b> if it holds everything needed to predict what comes next:</p>
+$$P(s_{t+1}\mid s_t,a_t,s_{t-1},a_{t-1},\dots) = P(s_{t+1}\mid s_t,a_t).$$
+<h3>The price alone is not Markov</h3>
+<pre><code>  A:  98 -&gt;  99 -&gt; 100   (rising)          B: 102 -&gt; 101 -&gt; 100   (falling)
+  Same price today, but what happens next may differ.</code></pre>
+<h3>Fix: add history to the state</h3>
+<p>Take $s_t = (x_{t-k+1},\dots,x_t)$, the last $k$ moves, plus the position. Use returns or directions, not raw prices: a price of 100 today and 1000 next year should not be different worlds.</p>
+<h3>Theorem: enough history makes the state Markov</h3>
+<p>If the next move depends only on the last $m$ moves, $P(x_{t+1}\mid x_1..x_t) = f(x_{t+1}\mid x_{t-m+1..t})$, then $s_t = (x_{t-m+1},\dots,x_t)$ is Markov.</p>
+<div class="proof"><p><b>Proof.</b></p>
+<p>$s_{t+1} = (x_{t-m+2},\dots,x_t,x_{t+1})$ is $s_t$ with the oldest move dropped and the new one added. So given the past, the only random part of $s_{t+1}$ is $x_{t+1}$, whose probability is $f(x_{t+1}\mid s_t)$. It depends on the past only through $s_t$. If you also hold a position, it is fixed by the old position and the action, so adding it keeps the property.</p>
+<p class="qed">&#8718;</p></div>
+<p>The same idea works for continuous prices: if $x_t = \phi_1x_{t-1}+\phi_2x_{t-2}+\varepsilon_t$, the vector $(x_t, x_{t-1})$ is Markov although $x_t$ alone is not.</p>
+<h3>Then why not add all the history?</h3>
+<p>With up/down moves there are $2^k$ states. Each gets less data as $k$ grows. Here the market secretly depends on the last <b>two</b> moves. Watch what happens with 1000 days of training:</p>
+<p>Copy this into <code>history.py</code> and run <code>python3 history.py</code> (plain Python 3, nothing to install).</p>
+<pre class="code"><code>import random
+# The chance of "up" depends on the LAST TWO moves (the agent is not told):
+# two equal moves -&gt; probably down next; two different moves -&gt; probably up.
+P_UP = {"UU": 0.25, "DU": 0.75, "UD": 0.75, "DD": 0.25}
+
+def market(n, seed):
+    rng, x = random.Random(seed), "UD"
+    for _ in range(n):
+        x += "U" if rng.random() &lt; P_UP[x[-2:]] else "D"
+    return x
+
+train, test = market(1000, 1), market(100000, 2)
+print("k = moves in state | states | correct calls on new data")
+for k in range(0, 11):
+    ups = {}
+    for t in range(k, len(train)):
+        s = train[t-k:t]
+        ups[s] = ups.get(s, 0) + (1 if train[t] == "U" else -1)
+    hit = sum((ups.get(test[t-k:t], 0) &gt; 0) == (test[t] == "U")
+              for t in range(k, len(test))) / (len(test) - k)
+    print(f"k={k:2d}  {2**k:5d} states  {hit:.3f} {'#' * round(100 * (hit - 0.45))}")</code></pre>
+<p><b>Output:</b></p>
+<pre><code>k = moves in state | states | correct calls on new data
+k= 0      1 states  0.502 #####
+k= 1      2 states  0.503 #####
+k= 2      4 states  0.750 ##############################
+k= 3      8 states  0.750 ##############################
+k= 4     16 states  0.750 ##############################
+k= 5     32 states  0.748 ##############################
+k= 6     64 states  0.723 ###########################
+k= 7    128 states  0.711 ##########################
+k= 8    256 states  0.694 ########################
+k= 9    512 states  0.674 ######################
+k=10   1024 states  0.649 ####################</code></pre>
+<table>
+<tr><th>History</th><th>Result</th></tr>
+<tr><td>too short ($k\lt2$)</td><td>not Markov: no better than a coin</td></tr>
+<tr><td>just right ($k=2$)</td><td>0.750, the best possible</td></tr>
+<tr><td>too long</td><td>still Markov, but too few examples per state</td></tr>
+</table>
+<p>So choose the <b>smallest state that is still Markov</b>. Other useful additions: volatility, volume, time of day, cash and position.</p>
+
+<h2>3. Return and discount</h2>
+$$G_t = r_t + \gamma r_{t+1} + \gamma^2r_{t+2}+\dots = r_t + \gamma G_{t+1}.$$
+<p><b>Example.</b> Daily profits $1, 0, 2$ with $\gamma = 0.9$: $G_2 = 2$, $G_1 = 0+0.9\cdot2 = 1.8$, $G_0 = 1+0.9\cdot1.8 = 2.62$.</p>
+<div class="proof"><p><b>Proof that the return is finite.</b></p>
+<p>If $|r_t|\le r_{\max}$, then $|G_t|\le\sum_{k\ge0}\gamma^kr_{\max} = r_{\max}/(1-\gamma)$.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>4. Value functions and the Bellman equation</h2>
+$$V^\pi(s) = \mathbb E_\pi[G_t\mid s_t=s],\qquad Q^\pi(s,a) = \mathbb E_\pi[G_t\mid s_t=s,a_t=a].$$
+$$V^\pi(s) = \sum_a\pi(a\mid s)\Big[R(s,a)+\gamma\sum_{s'}P(s'\mid s,a)V^\pi(s')\Big].$$
+<div class="proof"><p><b>Proof.</b></p>
+<p>Use $G_t = r_t+\gamma G_{t+1}$ and condition on the action and next state (tower property):</p>
+$$V^\pi(s) = \mathbb E[r_t\mid s] + \gamma\,\mathbb E\big[\mathbb E[G_{t+1}\mid s_t, a_t, s_{t+1}]\mid s_t = s\big].$$
+<p>By the Markov property the inner expectation equals $V^\pi(s_{t+1})$. Writing the outer expectation as sums gives the equation.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>5. Optimal values: value iteration</h2>
+<p>Define the operator $(\mathcal TV)(s) = \max_a\big[R(s,a)+\gamma\sum_{s'}P(s'\mid s,a)V(s')\big]$. Value iteration repeats $V_{k+1} = \mathcal TV_k$.</p>
+<h3>By hand</h3>
+<p>The expected next return after an up day is $0.8(1)+0.2(-1) = 0.6$, and $-0.6$ after a down day. Start with $V=0$:</p>
+<ul>
+<li>$V_1(\text{up},0) = \max(\text{buy: }0.6-0.1,\;\text{pause: }0) = 0.5$</li>
+<li>$V_1(\text{up},1) = \max(\text{pause: }0.6,\;\text{sell: }-0.1) = 0.6$</li>
+<li>$V_1(\text{down},0) = \max(\text{pause: }0,\;\text{buy: }-0.7) = 0$</li>
+<li>$V_1(\text{down},1) = \max(\text{sell: }-0.1,\;\text{pause: }-0.6) = -0.1$</li>
+</ul>
+<h3>Run it</h3>
+<p>Copy this into <code>mdp.py</code> and run <code>python3 mdp.py</code> (plain Python 3, nothing to install).</p>
+<pre class="code"><code>P_SAME, COST, GAMMA = 0.8, 0.1, 0.9          # numbers are in percent
+STATES = [(m, pos) for m in ("up", "down") for pos in (0, 1)]
+
+def new_position(pos, a):
+    return 1 if a == "buy" else 0 if a == "sell" else pos
+
+def q_value(s, a, V):
+    move, pos = s
+    new = new_position(pos, a)
+    other = "down" if move == "up" else "up"
+    expected_return = (2 * P_SAME - 1) * (1 if move == "up" else -1)   # +-0.6
+    reward = new * expected_return - COST * abs(new - pos)
+    return reward + GAMMA * (P_SAME * V[(move, new)] + (1 - P_SAME) * V[(other, new)])
+
+V = dict.fromkeys(STATES, 0.0)
+print("iter  " + "  ".join(f"V({m},{p})" for m, p in STATES))
+for k in range(1, 201):
+    V = {s: max(q_value(s, a, V) for a in ("pause", "buy", "sell")) for s in STATES}
+    if k in (1, 2, 3, 10, 50, 200):
+        print(f"{k:4d}  " + "  ".join(f"{V[s]:7.3f}" for s in STATES))
+
+print("\nbest action")
+for s in STATES:
+    best = max(("pause", "buy", "sell"), key=lambda a: q_value(s, a, V))
+    print(f"market {s[0]:4s}  holding {s[1]}  -&gt;  {best}")</code></pre>
+<p><b>Output:</b></p>
+<pre><code>iter  V(up,0)  V(up,1)  V(down,0)  V(down,1)
+   1    0.500    0.600    0.000   -0.100
+   2    0.914    1.014    0.090   -0.010
+   3    1.228    1.328    0.229    0.129
+  10    2.394    2.494    1.193    1.093
+  50    3.358    3.458    2.153    2.053
+ 200    3.372    3.472    2.168    2.068
+
+best action
+market up    holding 0  -&gt;  buy
+market up    holding 1  -&gt;  pause
+market down  holding 0  -&gt;  pause
+market down  holding 1  -&gt;  sell</code></pre>
+<p>The agent has discovered "hold in an up market, stay out in a down market".</p>
+
+<h2>6. Why it works</h2>
+<h3>Theorem 1: $\mathcal T$ is a contraction</h3>
+$$\|\mathcal TU-\mathcal TV\|_\infty\le\gamma\|U-V\|_\infty.$$
+<div class="proof"><p><b>Proof.</b></p>
+<p>For any functions, $|\max_af(a)-\max_ag(a)|\le\max_a|f(a)-g(a)|$. Therefore</p>
+$$|(\mathcal TU)(s)-(\mathcal TV)(s)|\le\max_a\gamma\sum_{s'}P(s'\mid s,a)\,|U(s')-V(s')|\le\gamma\|U-V\|_\infty,$$
+<p>because the probabilities add to 1.</p>
+<p class="qed">&#8718;</p></div>
+<h3>Theorem 2: value iteration converges to a unique $V^*$</h3>
+<div class="proof"><p><b>Proof.</b></p>
+<p>By Theorem 1, $\|V_{k+1}-V_k\|\le\gamma^k\|V_1-V_0\|$. So for $n\gt k$, $\|V_n-V_k\|\le\gamma^k\|V_1-V_0\|/(1-\gamma)\to0$: the sequence is Cauchy and has a limit $V^*$, with $\mathcal TV^* = V^*$. If $U$ were another fixed point, $\|U-V^*\| = \|\mathcal TU-\mathcal TV^*\|\le\gamma\|U-V^*\|$, which forces $U=V^*$.</p>
+<p class="qed">&#8718;</p></div>
+<h3>Theorem 3: acting greedily on $V^*$ is optimal</h3>
+<div class="proof"><p><b>Proof.</b></p>
+<p>Let $\mathcal T_\pi$ be the Bellman operator of a fixed policy (no max). It is also a contraction, and $U\le V$ implies $\mathcal T_\pi U\le\mathcal T_\pi V$. For any $\pi$, $\mathcal T_\pi V^*\le\mathcal TV^* = V^*$; applying $\mathcal T_\pi$ repeatedly gives $V^\pi\le V^*$. For the greedy policy $g$, $\mathcal T_gV^* = V^*$, and the unique fixed point of $\mathcal T_g$ is $V^g$, so $V^g = V^*$.</p>
+<p class="qed">&#8718;</p></div>
+
+<h2>Pros and cons</h2>
+<table>
+<tr><th>Pros</th><th>Cons</th></tr>
+<tr><td>exact and provably optimal</td><td>needs $P$ and $R$, which a real market does not give you</td></tr>
+<tr><td>handles costs and delayed effects</td><td>tables grow exponentially with the state</td></tr>
+</table>
+<p>Next: learning without knowing $P$.</p>
+        <p class="pager"><a href="1-imitation.html">&larr; Imitation learning</a><a href="3-model-free.html">Learning from experience &rarr;</a></p>
+    </main>
+    <footer>&copy; 2026 Ranjan Mondal. Examples use synthetic data and are not investment advice.</footer>
+    <script>
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+        b.onclick = function () {
+            navigator.clipboard.writeText(pre.querySelector('code').textContent).then(function () {
+                b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+            });
+        };
+        pre.appendChild(b);
+    });
+    </script>
+</body>
+</html>

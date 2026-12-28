@@ -9,12 +9,10 @@
   <url><loc>https://ranjanz.github.io/blog/blog/b1/deeplearning_product.html</loc></url>
   <url><loc>https://ranjanz.github.io/blog/blog/b1/django_api_blog.html</loc></url>
   <url><loc>https://ranjanz.github.io/blog/blog/b1/resources.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/1-mdp.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/2-model-free.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/3-policy-gradient.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/4-imitation.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/5-incremental.html</loc></url>
-  <url><loc>https://ranjanz.github.io/blog/rl-basics/6-trading-agents.html</loc></url>
   <url><loc>https://ranjanz.github.io/other_pages/publication.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/rl-basics/</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/rl-basics/1-imitation.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/rl-basics/2-mdp.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/rl-basics/3-model-free.html</loc></url>
+  <url><loc>https://ranjanz.github.io/blog/rl-basics/4-policy-gradient.html</loc></url>
 </urlset>
