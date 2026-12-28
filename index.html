@@ -2,282 +2,219 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ranjan Mondal | Senior Applied AI/ML Researcher</title>
-    <meta name="description" content="Portfolio of Ranjan Mondal, Senior Associate in Applied AI/ML at JP Morgan Chase, specializing in Deep Learning, Graph ML, and LLMs.">
-    
-    <!-- Google Fonts: Inter for UI, Merriweather for Academic Text -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ranjan Mondal | Researcher at MBZUAI</title>
+    <meta name="description" content="Ranjan Mondal is a researcher at MBZUAI, UAE, building and fine-tuning LLM reasoning models for the Energy AI project.">
+    <meta property="og:title" content="Ranjan Mondal | Researcher at MBZUAI">
+    <meta property="og:description" content="Building and fine-tuning LLM reasoning models for Energy AI.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ranjanz.github.io/">
+    <meta property="og:image" content="https://ranjanz.github.io/scripts/images/small.JPG">
+    <link rel="canonical" href="https://ranjanz.github.io/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0f172a;
-            --accent-color: #b91c1c;
-            --text-main: #334155;
-            --text-light: #64748b;
-            --bg-color: #ffffff;
-            --bg-secondary: #f8fafc;
-            --border-color: #e2e8f0;
-            --max-width: 900px;
+            --ink: #14242b;
+            --body: #3b4a51;
+            --muted: #5f6e75;
+            --line: #dbe2e4;
+            --tint: #f1f5f5;
+            --accent: #0b6266;
+            --serif: 'Source Serif 4', Georgia, serif;
+            --sans: 'IBM Plex Sans', system-ui, sans-serif;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+        body { font: 400 1rem/1.65 var(--sans); color: var(--body); background: #fff; }
+        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; text-underline-offset: .2em; }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        h1, h2 { font-family: var(--serif); font-weight: 600; color: var(--ink); text-wrap: balance; }
+        h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+        h3 a { color: inherit; }
+        h3 a:hover { color: var(--accent); }
+        strong { font-weight: 600; color: var(--ink); }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            color: var(--text-main);
-            background-color: var(--bg-color);
-            line-height: 1.6;
-            font-size: 16px;
+        .nav { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid var(--line); }
+        .nav .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 3.75rem; }
+        .nav a { color: var(--body); font-size: .9375rem; }
+        .nav a:hover { color: var(--accent); }
+        .nav .home { font-weight: 600; color: var(--ink); white-space: nowrap; }
+        .nav ul { display: flex; gap: 1.75rem; list-style: none; }
+
+        .hero { background: var(--tint); border-bottom: 1px solid var(--line); }
+        .hero .wrap { display: grid; grid-template-columns: 1fr 260px; gap: 4rem; align-items: center; padding-top: 4.5rem; padding-bottom: 4.5rem; }
+        h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1.1; letter-spacing: -.02em; }
+        .role { margin: .75rem 0 1.5rem; font-size: 1.1875rem; line-height: 1.5; color: var(--accent); font-weight: 500; }
+        .intro { max-width: 60ch; font-size: 1.0625rem; }
+        .links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.75rem; list-style: none; font-weight: 500; }
+        .hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+
+        section { display: grid; grid-template-columns: 200px 1fr; gap: 3rem; padding: 3.5rem 0; border-bottom: 1px solid var(--line); }
+        h2 { font-size: 1.5rem; line-height: 1.25; }
+        .list { list-style: none; display: grid; gap: 1.75rem; }
+        .row { display: grid; grid-template-columns: 7rem 1fr; gap: 1.5rem; }
+        .when { color: var(--muted); font-size: .9375rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+        .org { color: var(--accent); font-weight: 500; }
+        .org + p { margin-top: .4rem; }
+        .venue { color: var(--muted); }
+        .more { margin-top: 2rem; font-weight: 500; }
+        .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 2.5rem; }
+
+        footer { padding: 2.5rem 0; color: var(--muted); font-size: .9375rem; }
+        footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
+
+        @media (max-width: 760px) {
+            .nav .home { display: none; }
+            .nav ul { width: 100%; justify-content: space-between; gap: .75rem; }
+            .nav a { font-size: .875rem; }
+            .hero .wrap { grid-template-columns: 1fr; gap: 2rem; padding-top: 2.5rem; padding-bottom: 3rem; }
+            .hero img { width: 140px; order: -1; }
+            section { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0; }
+            .row { grid-template-columns: 1fr; gap: .15rem; }
+            .areas { grid-template-columns: 1fr; }
         }
-
-        a { color: var(--primary-color); text-decoration: none; transition: color 0.2s ease; }
-        a:hover { color: var(--accent-color); }
-
-        h1, h2, h3, h4 { font-weight: 600; color: var(--primary-color); line-height: 1.3; }
-        h1 { font-size: 2.25rem; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
-        h2 { font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
-        h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
-
-        .container { max-width: var(--max-width); margin: 0 auto; padding: 0 20px; }
-        section { margin-bottom: 4rem; }
-
-        header { padding: 5rem 0 3rem; text-align: left; }
-        .header-content { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 1.5rem; }
-        .profile-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 8px; border: 3px solid var(--border-color); }
-        .name-title { flex: 1; }
-        .role { font-size: 1.125rem; color: var(--text-light); font-weight: 400; margin-bottom: 1.5rem; }
-
-        .contact-links { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.95rem; color: var(--text-main); }
-        .contact-links a { display: flex; align-items: center; gap: 0.5rem; color: var(--text-light); }
-        .contact-links a:hover { color: var(--primary-color); text-decoration: underline; }
-
-        .news-item { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: baseline; }
-        .news-date { min-width: 100px; font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
-        .news-content { font-size: 0.95rem; }
-
-        .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-right: 0.5rem; }
-        .badge-talk { background-color: #eff6ff; color: #1d4ed8; }
-        .badge-award { background-color: #fef2f2; color: #b91c1c; }
-        .badge-news { background-color: #f0fdf4; color: #15803d; }
-
-        .position { margin-bottom: 2rem; }
-        .position-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-        .position-title { font-weight: 600; font-size: 1.1rem; }
-        .position-org { font-weight: 500; color: var(--text-main); }
-        .position-date { font-size: 0.9rem; color: var(--text-light); font-family: 'Merriweather', serif; }
-        .position-desc { font-size: 0.95rem; color: var(--text-main); text-align: justify; }
-
-        .research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
-        .research-card { background: var(--bg-secondary); padding: 1.5rem; border-radius: 6px; border: 1px solid var(--border-color); }
-        .research-card h4 { font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-        .research-card p { font-size: 0.9rem; color: var(--text-light); }
-
-        .pub-list { list-style: none; }
-        .pub-item { margin-bottom: 1.5rem; padding-left: 0; }
-        .pub-title { font-weight: 600; color: var(--primary-color); display: block; margin-bottom: 0.25rem; }
-        .pub-authors { font-size: 0.95rem; color: var(--text-main); }
-        .pub-venue { font-size: 0.9rem; color: var(--text-light); font-style: italic; margin-bottom: 0.5rem; display: block; }
-        .pub-links { font-size: 0.85rem; }
-        .pub-links a { margin-right: 1rem; font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-        .pub-links a i { margin-right: 4px; }
-
-        .blog-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-        .blog-post { border-left: 3px solid var(--border-color); padding-left: 1.5rem; transition: border-color 0.2s; }
-        .blog-post:hover { border-left-color: var(--accent-color); }
-        .blog-date { font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.25rem; }
-        .blog-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--primary-color); }
-        .blog-excerpt { font-size: 0.95rem; color: var(--text-main); }
-
-        footer { border-top: 1px solid var(--border-color); padding: 3rem 0; margin-top: 4rem; text-align: center; font-size: 0.9rem; color: var(--text-light); }
-
-        @media (max-width: 600px) {
-            h1 { font-size: 1.75rem; }
-            .position-header { flex-direction: column; }
-            .contact-links { flex-direction: column; gap: 0.8rem; }
-        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
 </head>
 <body>
+    <nav class="nav" aria-label="Main">
+        <div class="wrap">
+            <a class="home" href="#top">Ranjan Mondal</a>
+            <ul>
+                <li><a href="#research">Research</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#publications">Publications</a></li>
+                <li><a href="#blog">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
 
-    <div class="container">
-        <header>
-            <div class="header-content">
-                <img src="scripts/images/small.JPG" alt="Ranjan Mondal" class="profile-pic">
-                <div class="name-title">
-                    <h1>Ranjan Mondal</h1>
-                    <p class="role">Senior Associate, Applied AI/ML at JP Morgan Chase & Co.<br>PhD in Machine Learning (ISI Kolkata)</p>
-                </div>
+    <header class="hero" id="top">
+        <div class="wrap">
+            <div>
+                <h1>Ranjan Mondal</h1>
+                <p class="role">Researcher, Mohamed bin Zayed University of Artificial Intelligence (MBZUAI), UAE</p>
+                <p class="intro">I build and fine-tune LLM reasoning models for the Energy AI project at MBZUAI. I hold a PhD in Machine Learning from the Indian Statistical Institute, Kolkata, and previously worked in applied AI at JP Morgan Chase and Samsung Research.</p>
+                <ul class="links">
+                    <li><a href="mailto:ranjan.rev@gmail.com">ranjan.rev@gmail.com</a></li>
+                    <li><a href="https://scholar.google.com/citations?user=JWuX_HsAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+                    <li><a href="https://github.com/ranjanZ" target="_blank" rel="noopener">GitHub</a></li>
+                    <li><a href="https://linkedin.com/in/ranjan-mondal-176b0362/" target="_blank" rel="noopener">LinkedIn</a></li>
+                </ul>
             </div>
-            
-            <div class="contact-links">
-                <a href="mailto:ranjan.rev@gmail.com"><i class="fas fa-envelope"></i> ranjan.rev@gmail.com</a>
-                <a href="https://github.com/ranjanZ" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-                <a href="https://linkedin.com/in/ranjan-mondal-176b0362/" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                <a href="https://scholar.google.com/citations?user=JWuX_HsAAAAJ" target="_blank"><i class="fas fa-graduation-cap"></i> Google Scholar</a>
-                <a href="https://ranjanz.github.io/" target="_blank"><i class="fas fa-globe"></i> Portfolio</a>
-            </div>
-        </header>
+            <img src="scripts/images/small.JPG" alt="Portrait of Ranjan Mondal" width="478" height="484">
+        </div>
+    </header>
 
-        <section id="about">
-            <p style="font-size: 1.05rem; color: var(--text-main); text-align: justify;">
-                I am a Senior Associate in Applied AI/ML at <strong>JP Morgan Chase</strong>, where I lead initiatives in large-scale graph learning, LLM orchestration, and financial optimization. With a PhD in Machine Learning from the Indian Statistical Institute and over five years of industry experience, I specialize in bridging cutting-edge research with scalable business solutions. My expertise spans <strong>LLM fine-tuning (SFT, RLHF, DPO)</strong>, <strong>Retrieval-Augmented Generation (RAG)</strong>, <strong>Graph Neural Networks</strong>, and <strong>Reinforcement Learning</strong>.
-            </p>
+    <main class="wrap">
+        <section id="research">
+            <h2>Research</h2>
+            <div class="areas">
+                <div><h3>LLM reasoning for energy</h3><p>Building and fine-tuning reasoning models for the Energy AI project. This is my current focus.</p></div>
+                <div><h3>LLM fine-tuning and alignment</h3><p>SFT, RLHF, DPO and model serving with vLLM.</p></div>
+                <div><h3>Retrieval-augmented generation</h3><p>Hybrid retrieval, agentic RAG and Graph RAG.</p></div>
+                <div><h3>Graph machine learning</h3><p>Graph neural networks, knowledge graphs and large-scale graph learning.</p></div>
+                <div><h3>Morphological networks</h3><p>Networks built from morphological neurons, the subject of my PhD thesis.</p></div>
+                <div><h3>Quantitative trading</h3><p>Algorithmic strategies and backtesting.</p></div>
+            </div>
         </section>
 
         <section id="news">
             <h2>News</h2>
-            <div class="news-list" id="news-container" style="max-height: 300px; overflow: hidden;">
-                <div class="news-item">
-                    <div class="news-date">Feb 2025</div>
-                    <div class="news-content">
-                        <span class="badge badge-talk">Talk</span>
-                        Delivered invited talk on <strong>"LLM Fine-Tuning: From Transformers to DPO"</strong> at National Workshop on LLMs & Agentic AI, Chandigarh University.
-                    </div>
-                </div>
-                <div class="news-item">
-                    <div class="news-date">Jan 2025</div>
-                    <div class="news-content">
-                        <span class="badge badge-award">Award</span>
-                        Received <strong>Impact and Innovation Award</strong> at JP Morgan Chase for Retrieval-as-a-Service platform.
-                    </div>
-                </div>
-                <div class="news-item">
-                    <div class="news-date">Jul 2024</div>
-                    <div class="news-content">
-                        <span class="badge badge-talk">Talk</span>
-                        Invited speaker at SERB Workshop on <strong>"Deep Learning: Foundation to Cutting Edge Technologies"</strong>, UPES Dehradun.
-                    </div>
-                </div>
-            </div>
+            <ul class="list">
+                <li class="row"><span class="when">New</span><p>Joined <strong>MBZUAI</strong>, UAE, as a researcher on the Energy AI project.</p></li>
+                <li class="row"><span class="when">Feb 2025</span><p>Invited talk, <strong>LLM Fine-Tuning: From Transformers to DPO</strong>, National Workshop on LLMs &amp; Agentic AI, Chandigarh University.</p></li>
+                <li class="row"><span class="when">Jan 2025</span><p><strong>Impact and Innovation Award</strong>, JP Morgan Chase, for the Retrieval-as-a-Service platform.</p></li>
+                <li class="row"><span class="when">Jul 2024</span><p>Invited talk, <strong>Deep Learning: Foundation to Cutting Edge Technologies</strong>, SERB Workshop, UPES Dehradun.</p></li>
+            </ul>
         </section>
 
         <section id="experience">
             <h2>Experience</h2>
-            
-            <div class="position">
-                <div class="position-header">
-                    <div>
-                        <div class="position-title">Senior Associate, Applied AI/ML</div>
-                        <div class="position-org">JP Morgan Chase & Co.</div>
-                    </div>
-                    <div class="position-date">2023 – Present</div>
-                </div>
-                <div class="position-desc">
-                    Leading development of Retrieval-as-a-Service platform, Agentic RAG systems for legal contracts, Graph RAG implementations, and LLM fine-tuning initiatives.
-                </div>
-            </div>
-
-            <div class="position">
-                <div class="position-header">
-                    <div>
-                        <div class="position-title">Lead Research Engineer</div>
-                        <div class="position-org">Samsung Research</div>
-                    </div>
-                    <div class="position-date">2021 – 2023</div>
-                </div>
-                <div class="position-desc">
-                    Worked on video panoptic segmentation for embedded platforms with real-time instance tracking and temporal stability.
-                </div>
-            </div>
+            <ul class="list">
+                <li class="row"><span class="when">Present</span><div><h3>Researcher</h3><p class="org">MBZUAI, UAE</p><p>Building and fine-tuning LLM reasoning models for the Energy AI project.</p></div></li>
+                <!-- TODO: add the end year, e.g. "2023 – 2026" -->
+                <li class="row"><span class="when">From 2023</span><div><h3>Senior Associate, Applied AI/ML</h3><p class="org">JP Morgan Chase &amp; Co., Bangalore</p><p>Led development of a Retrieval-as-a-Service platform, agentic RAG for legal contracts, Graph RAG and LLM fine-tuning.</p></div></li>
+                <li class="row"><span class="when">2021 – 2023</span><div><h3>Lead Research Engineer</h3><p class="org">Samsung Research, Bangalore</p><p>Worked on video panoptic segmentation for embedded platforms, with real-time instance tracking and temporal stability.</p></div></li>
+            </ul>
         </section>
 
-        <section id="research">
-            <h2>Research Areas</h2>
-            <div class="research-grid">
-                <div class="research-card">
-                    <h4><i class="fas fa-brain"></i> LLMs</h4>
-                    <p>Fine-tuning, RLHF, DPO, vLLM serving</p>
-                </div>
-                <div class="research-card">
-                    <h4><i class="fas fa-network-wired"></i> Graph ML</h4>
-                    <p>GNNs, Knowledge Graphs, Graph RAG</p>
-                </div>
-                <div class="research-card">
-                    <h4><i class="fas fa-search"></i> RAG Systems</h4>
-                    <p>Hybrid retrieval, Agentic RAG</p>
-                </div>
-                <div class="research-card">
-                    <h4><i class="fas fa-chart-line"></i> Quant Trading</h4>
-                    <p>Algorithmic strategies, Backtesting</p>
-                </div>
-            </div>
+        <section id="education">
+            <h2>Education</h2>
+            <ul class="list">
+                <li class="row"><span class="when">2015 – 2021</span><div><h3>PhD, Machine Learning and Computer Vision</h3><p class="org">Indian Statistical Institute, Kolkata</p><p>Thesis: Morphological Network: Learning with Morphological Neurons. Supervisor: Prof. Bhabatosh Chanda.</p></div></li>
+                <li class="row"><span class="when">2013 – 2015</span><div><h3>M.Tech, Computer Science</h3><p class="org">Indian Statistical Institute, Kolkata</p></div></li>
+                <li class="row"><span class="when">2009 – 2013</span><div><h3>B.Tech, Computer Science and Engineering</h3><p class="org">Kalyani Government Engineering College</p></div></li>
+            </ul>
         </section>
 
         <section id="publications">
-            <h2>Publications</h2>
-            <ul class="pub-list">
-                <li class="pub-item">
-                    <a href="#" class="pub-title">Morphological network: How far can we go with morphological neurons?</a>
-                    <div class="pub-authors">R. Mondal, S. Santra, S. S. Mukherjee, B. Chanda</div>
-                    <span class="pub-venue">BMVC, 2022</span>
-                    <div class="pub-links">
-                        <a href="#"><i class="fas fa-file-pdf"></i> PDF</a>
-                        <a href="#"><i class="fas fa-code"></i> Code</a>
+            <h2>Selected publications</h2>
+            <div>
+                <ul class="list">
+                <li class="row">
+                    <span class="when">2022</span>
+                    <div>
+                        <h3><a href="https://scholar.google.com/scholar?q=%22Morphological+Network%3A+How+Far+Can+We+Go+with+Morphological+Neurons%3F%22" target="_blank" rel="noopener">Morphological Network: How Far Can We Go with Morphological Neurons?</a></h3>
+                        <p><strong>R. Mondal</strong>, S. Santra, S. S. Mukherjee, B. Chanda</p>
+                        <p class="venue">British Machine Vision Conference (BMVC)</p>
                     </div>
                 </li>
-                <li class="pub-item">
-                    <a href="#" class="pub-title">Morphological CNNs for hyperspectral image classification</a>
-                    <div class="pub-authors">S. K. Roy, <strong>R. Mondal</strong>, et al.</div>
-                    <span class="pub-venue">IEEE JSTARS, 2021</span>
-                    <div class="pub-links">
-                        <a href="#"><i class="fas fa-file-pdf"></i> PDF</a>
+                <li class="row">
+                    <span class="when">2021</span>
+                    <div>
+                        <h3><a href="https://scholar.google.com/scholar?q=%22Morphological+Convolutional+Neural+Networks+for+Hyperspectral+Image+Classification%22" target="_blank" rel="noopener">Morphological Convolutional Neural Networks for Hyperspectral Image Classification</a></h3>
+                        <p>S. K. Roy, <strong>R. Mondal</strong>, et al.</p>
+                        <p class="venue">IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing (JSTARS)</p>
                     </div>
                 </li>
-                <li class="pub-item">
-                    <a href="#" class="pub-title">Learning 2D morphological network for document binarization</a>
-                    <div class="pub-authors">R. Mondal, D. Chakraborty, B. Chanda</div>
-                    <span class="pub-venue">ICDAR, 2019</span>
-                    <div class="pub-links">
-                        <a href="#"><i class="fas fa-file-pdf"></i> PDF</a>
+                <li class="row">
+                    <span class="when">2019</span>
+                    <div>
+                        <h3><a href="https://scholar.google.com/scholar?q=%22Learning+2D+Morphological+Network+for+Old+Document+Image+Binarization%22" target="_blank" rel="noopener">Learning 2D Morphological Network for Old Document Image Binarization</a></h3>
+                        <p><strong>R. Mondal</strong>, D. Chakraborty, B. Chanda</p>
+                        <p class="venue">International Conference on Document Analysis and Recognition (ICDAR)</p>
                     </div>
                 </li>
-            </ul>
-            <p><a href="https://scholar.google.com/citations?user=JWuX_HsAAAAJ" target="_blank">View all on Google Scholar →</a></p>
+                <li class="row">
+                    <span class="when">2018</span>
+                    <div>
+                        <h3><a href="https://scholar.google.com/scholar?q=%22Learning+a+Patch+Quality+Comparator+for+Single+Image+Dehazing%22" target="_blank" rel="noopener">Learning a Patch Quality Comparator for Single Image Dehazing</a></h3>
+                        <p>S. Santra, <strong>R. Mondal</strong>, B. Chanda</p>
+                        <p class="venue">IEEE Transactions on Image Processing (TIP)</p>
+                    </div>
+                </li>
+                <li class="row">
+                    <span class="when">2018</span>
+                    <div>
+                        <h3><a href="https://scholar.google.com/scholar?q=%22Image+Dehazing+by+Joint+Estimation+of+Transmittance+and+Airlight+using+Bi-Directional+Consistency+Loss+Minimized+FCN%22" target="_blank" rel="noopener">Image Dehazing by Joint Estimation of Transmittance and Airlight using Bi-Directional Consistency Loss Minimized FCN</a></h3>
+                        <p><strong>R. Mondal</strong>, S. Santra, B. Chanda</p>
+                        <p class="venue">CVPR Workshops (CVPRW)</p>
+                    </div>
+                </li>
+                </ul>
+                <p class="more"><a href="https://scholar.google.com/citations?user=JWuX_HsAAAAJ" target="_blank" rel="noopener">All publications on Google Scholar</a></p>
+            </div>
         </section>
 
         <section id="blog">
             <h2>Blog</h2>
-            <div class="blog-grid">
-                <article class="blog-post">
-                    <div class="blog-date">Jan 2025</div>
-                    <h3 class="blog-title"><a href="blog/blog1.html">Building Abstention-Aware RAG Systems</a></h3>
-                    <p class="blog-excerpt">Strategies to make RAG systems recognize uncertainty in high-stakes domains.</p>
-                </article>
-                <article class="blog-post">
-                    <div class="blog-date">Nov 2024</div>
-                    <h3 class="blog-title"><a href="blog/blog2.html">From SFT to DPO: LLM Fine-Tuning Guide</a></h3>
-                    <p class="blog-excerpt">Comparing alignment techniques for domain-specific models.</p>
-                </article>
+            <div>
+                <ul class="list">
+                    <li class="row"><span class="when">Jan 2025</span><div><h3><a href="blog/blog1.html">Building Abstention-Aware RAG Systems</a></h3><p>Strategies to make RAG systems recognize uncertainty in high-stakes domains.</p></div></li>
+                    <li class="row"><span class="when">Nov 2024</span><div><h3><a href="blog/blog2.html">From SFT to DPO: LLM Fine-Tuning Guide</a></h3><p>Comparing alignment techniques for domain-specific models.</p></div></li>
+                </ul>
+                <p class="more"><a href="blog/all_blogs.html">All blog posts</a></p>
             </div>
-            <p style="margin-top: 1.5rem;"><a href="blog/all_blogs.html" style="font-weight: 600; color: var(--accent-color);">View all blogs →</a></p>
         </section>
+    </main>
 
-        <footer>
-            <p>&copy; 2025 Ranjan Mondal</p>
-        </footer>
-    </div>
-
-    <script>
-        // Auto-scroll news section
-        const newsContainer = document.getElementById('news-container');
-        if (newsContainer) {
-            let scrollSpeed = 1;
-            function autoScroll() {
-                newsContainer.scrollTop += scrollSpeed;
-                // Reset to top when reaching bottom
-                if (newsContainer.scrollTop + newsContainer.clientHeight >= newsContainer.scrollHeight) {
-                    newsContainer.scrollTop = 0;
-                }
-            }
-            setInterval(autoScroll, 50);
-        }
-    </script>
-
+    <footer>
+        <div class="wrap"><span>&copy; 2026 Ranjan Mondal</span><a href="mailto:ranjan.rev@gmail.com">ranjan.rev@gmail.com</a></div>
+    </footer>
 </body>
 </html>
